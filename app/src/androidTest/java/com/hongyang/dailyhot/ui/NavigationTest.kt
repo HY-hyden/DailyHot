@@ -2,6 +2,7 @@ package com.hongyang.dailyhot.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.hongyang.dailyhot.MainActivity
@@ -14,16 +15,17 @@ class NavigationTest {
 
     @Test
     fun bottomNavigation_reachesMainDestinations() {
-        composeRule.onNodeWithText("历史").performClick()
-        composeRule.onNodeWithText("历史热榜").assertIsDisplayed()
+        openDestination("历史", "历史热榜")
+        openDestination("收藏", "我的收藏")
+        openDestination("AI", "AI 新闻问答")
+        openDestination("设置", "AI 模型配置")
+    }
 
-        composeRule.onNodeWithText("收藏").performClick()
-        composeRule.onNodeWithText("我的收藏").assertIsDisplayed()
-
-        composeRule.onNodeWithText("AI").performClick()
-        composeRule.onNodeWithText("AI 新闻问答").assertIsDisplayed()
-
-        composeRule.onNodeWithText("设置").performClick()
-        composeRule.onNodeWithText("AI 模型配置").assertIsDisplayed()
+    private fun openDestination(navLabel: String, screenTitle: String) {
+        composeRule.onNodeWithText(navLabel).performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText(screenTitle).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(screenTitle).assertIsDisplayed()
     }
 }

@@ -9,3 +9,7 @@ captures/
 app/build/
 *.apk
 *.aab
+/*.xml
+/*.db
+/*.db-*
+/*.png
