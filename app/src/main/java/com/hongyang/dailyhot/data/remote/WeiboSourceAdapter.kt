@@ -35,6 +35,6 @@ class WeiboSourceAdapter @Inject constructor(
                 heat = entry.long("num").takeIf { it > 0 } ?: entry.long("raw_hot"),
                 url = "https://s.weibo.com/weibo?q=%23$encoded%23"
             )
-        }.distinctBy { it.title }.take(12)
+        }.distinctBy { it.title }
     }
 }

@@ -35,6 +35,6 @@ class DouyinSourceAdapter @Inject constructor(
                 url = sentenceId?.let { "https://www.douyin.com/hot/$it" }
                     ?: "https://www.douyin.com/search/$fallbackWord"
             )
-        }.distinctBy { it.title }.take(12)
+        }.distinctBy { it.title }
     }
 }
