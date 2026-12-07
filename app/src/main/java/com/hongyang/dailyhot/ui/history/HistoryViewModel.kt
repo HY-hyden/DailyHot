@@ -1,0 +1,64 @@
+package com.hongyang.dailyhot.ui.history
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hongyang.dailyhot.data.local.entity.HotItemEntity
+import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
+import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.domain.repository.HotlistRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class HistoryViewModel @Inject constructor(
+    private val repository: HotlistRepository
+) : ViewModel() {
+    val dates: StateFlow<List<String>> = repository.observeDates().stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
+
+    private val selectedDateState = MutableStateFlow<String?>(null)
+    val selectedDate: StateFlow<String?> = selectedDateState
+    private val selectedSource = MutableStateFlow<HotSource?>(null)
+
+    val items: StateFlow<List<HotItemEntity>> = selectedDateState
+        .flatMapLatest { date -> if (date == null) flowOf(emptyList()) else repository.observeItems(date) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val statuses: StateFlow<List<SourceStatusEntity>> = selectedDateState
+        .flatMapLatest { date -> if (date == null) flowOf(emptyList()) else repository.observeStatuses(date) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val filteredItems: StateFlow<List<HotItemEntity>> = combine(items, selectedSource) { values, source ->
+        source?.let { selected -> values.filter { it.source == selected.name } } ?: values
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        viewModelScope.launch {
+            repository.observeDates().collect { available ->
+                if (selectedDateState.value == null && available.isNotEmpty()) {
+                    selectedDateState.value = available.first()
+                }
+            }
+        }
+    }
+
+    fun selectDate(date: String) {
+        selectedDateState.value = date
+    }
+
+    fun selectSource(source: HotSource?) {
+        selectedSource.value = source
+    }
+}

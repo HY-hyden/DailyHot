@@ -41,6 +41,9 @@ interface HotlistDao {
     @Query("DELETE FROM hot_items WHERE date = :date AND source = :source")
     suspend fun deleteItems(date: String, source: String)
 
+    @Query("DELETE FROM hot_items WHERE date = :date")
+    suspend fun deleteItemsForDate(date: String)
+
     @Query("SELECT DISTINCT date FROM hot_items ORDER BY date DESC")
     fun observeDatesWithItems(): Flow<List<String>>
 }
