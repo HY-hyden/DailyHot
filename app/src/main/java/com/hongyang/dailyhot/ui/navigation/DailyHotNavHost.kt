@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -26,6 +27,7 @@ import com.hongyang.dailyhot.ui.ai.AiScreen
 import com.hongyang.dailyhot.ui.favorites.FavoritesScreen
 import com.hongyang.dailyhot.ui.history.HistoryScreen
 import com.hongyang.dailyhot.ui.reader.ArticleReaderScreen
+import com.hongyang.dailyhot.ui.reader.ExternalVideoLauncher
 import com.hongyang.dailyhot.ui.settings.SettingsScreen
 import com.hongyang.dailyhot.ui.today.TodayScreen
 
@@ -37,8 +39,11 @@ fun DailyHotNavHost() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppDestination.TODAY.route
+    val context = LocalContext.current
     val openArticle: (String) -> Unit = { url ->
-        navController.navigate("$READER_ROUTE/${Uri.encode(url)}")
+        if (!ExternalVideoLauncher.open(context, url)) {
+            navController.navigate("$READER_ROUTE/${Uri.encode(url)}")
+        }
     }
 
     Scaffold(
