@@ -24,6 +24,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.hongyang.dailyhot.ui.favorites.FavoritesScreen
+import com.hongyang.dailyhot.ui.history.HistoryDetailScreen
 import com.hongyang.dailyhot.ui.history.HistoryScreen
 import com.hongyang.dailyhot.ui.notes.NotesScreen
 import com.hongyang.dailyhot.ui.reader.ArticleReaderScreen
@@ -33,6 +34,8 @@ import com.hongyang.dailyhot.ui.today.TodayScreen
 
 private const val READER_ROUTE = "reader"
 private const val READER_PATTERN = "$READER_ROUTE/{url}"
+private const val HISTORY_DETAIL_ROUTE = "history-date"
+private const val HISTORY_DETAIL_PATTERN = "$HISTORY_DETAIL_ROUTE/{date}"
 
 @Composable
 fun DailyHotNavHost() {
@@ -56,8 +59,10 @@ fun DailyHotNavHost() {
                         tonalElevation = 0.dp
                     ) {
                         AppDestination.entries.forEach { destination ->
+                            val selected = currentRoute == destination.route ||
+                                (destination == AppDestination.HISTORY && currentRoute == HISTORY_DETAIL_PATTERN)
                             NavigationBarItem(
-                                selected = currentRoute == destination.route,
+                                selected = selected,
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.primary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -89,7 +94,23 @@ fun DailyHotNavHost() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(AppDestination.TODAY.route) { TodayScreen(onOpenArticle = openArticle) }
-            composable(AppDestination.HISTORY.route) { HistoryScreen(onOpenArticle = openArticle) }
+            composable(AppDestination.HISTORY.route) {
+                HistoryScreen(
+                    onOpenArticle = openArticle,
+                    onOpenDate = { date ->
+                        navController.navigate("$HISTORY_DETAIL_ROUTE/${Uri.encode(date)}")
+                    }
+                )
+            }
+            composable(
+                route = HISTORY_DETAIL_PATTERN,
+                arguments = listOf(navArgument("date") { type = NavType.StringType })
+            ) {
+                HistoryDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenArticle = openArticle
+                )
+            }
             composable(AppDestination.FAVORITES.route) { FavoritesScreen(onOpenArticle = openArticle) }
             composable(AppDestination.NOTES.route) { NotesScreen(onOpenArticle = openArticle) }
             composable(AppDestination.SETTINGS.route) { SettingsScreen() }

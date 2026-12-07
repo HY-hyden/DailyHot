@@ -7,6 +7,7 @@ import androidx.room.Query
 import com.hongyang.dailyhot.data.local.entity.DailySnapshotEntity
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
+import com.hongyang.dailyhot.domain.model.HistoryDateSummary
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -46,6 +47,12 @@ interface HotlistDao {
 
     @Query("SELECT DISTINCT date FROM hot_items ORDER BY date DESC")
     fun observeDatesWithItems(): Flow<List<String>>
+
+    @Query("SELECT date, COUNT(*) AS itemCount, MAX(fetchedAt) AS updatedAt FROM hot_items GROUP BY date ORDER BY date DESC")
+    fun observeHistoryDates(): Flow<List<HistoryDateSummary>>
+
+    @Query("SELECT * FROM hot_items WHERE title LIKE '%' || :query || '%' COLLATE NOCASE ORDER BY date DESC, source, rank LIMIT :limit")
+    fun searchItems(query: String, limit: Int): Flow<List<HotItemEntity>>
     @Query("SELECT * FROM daily_snapshots")
     suspend fun allSnapshots(): List<DailySnapshotEntity>
 

@@ -6,6 +6,7 @@ import com.hongyang.dailyhot.data.local.entity.DailySnapshotEntity
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.FetchResult
+import com.hongyang.dailyhot.domain.model.HistoryDateSummary
 import com.hongyang.dailyhot.domain.model.SourceStatusType
 import com.hongyang.dailyhot.domain.repository.HotlistRepository
 import com.hongyang.dailyhot.domain.usecase.mergeSnapshot
@@ -26,6 +27,11 @@ class HotlistRepositoryImpl @Inject constructor(
     override fun observeSnapshots(): Flow<List<DailySnapshotEntity>> = dao.observeSnapshots()
 
     override fun observeDates(): Flow<List<String>> = dao.observeDatesWithItems()
+
+    override fun observeHistoryDates(): Flow<List<HistoryDateSummary>> = dao.observeHistoryDates()
+
+    override fun searchItems(query: String, limit: Int): Flow<List<HotItemEntity>> =
+        dao.searchItems(query, limit)
 
     override fun observeItems(date: String): Flow<List<HotItemEntity>> = dao.observeItemsForDate(date)
 

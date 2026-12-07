@@ -12,3 +12,9 @@ data class HotItem(
     val isEntertainment: Boolean,
     val relevanceTags: List<String>
 )
+
+data class HistoryDateSummary(
+    val date: String,
+    val itemCount: Int,
+    val updatedAt: Long
+)
