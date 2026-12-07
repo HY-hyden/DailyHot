@@ -1,7 +1,9 @@
 package com.hongyang.dailyhot.data.remote
 
 import java.io.IOException
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class AiSettings(
     val baseUrl: String,
     val model: String,

@@ -1,7 +1,10 @@
 package com.hongyang.dailyhot.ui.settings
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hongyang.dailyhot.backup.BackupRepository
+import com.hongyang.dailyhot.backup.ImportResult
 import com.hongyang.dailyhot.data.remote.AiSettings
 import com.hongyang.dailyhot.data.remote.OpenAiCompatibleClient
 import com.hongyang.dailyhot.data.security.SecretStore
@@ -20,14 +23,17 @@ data class SettingsUiState(
     val temperature: String = "0.3",
     val maxTokens: String = "1200",
     val isTesting: Boolean = false,
-    val message: String? = null
+    val message: String? = null,
+    val backupPassword: String = "",
+    val backupMessage: String? = null
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val secretStore: SecretStore,
-    private val client: OpenAiCompatibleClient
+    private val client: OpenAiCompatibleClient,
+    private val backupRepository: BackupRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state
@@ -51,6 +57,7 @@ class SettingsViewModel @Inject constructor(
     fun updateModel(value: String) = _state.updateField { copy(model = value) }
     fun updateTemperature(value: String) = _state.updateField { copy(temperature = value) }
     fun updateMaxTokens(value: String) = _state.updateField { copy(maxTokens = value) }
+    fun updateBackupPassword(value: String) = _state.updateField { copy(backupPassword = value) }
 
     fun save() {
         viewModelScope.launch {
@@ -82,6 +89,36 @@ class SettingsViewModel @Inject constructor(
                         onSuccess = { "连接成功，模型可用" },
                         onFailure = { it.message ?: "连接失败" }
                     )
+                )
+            }
+        }
+    }
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            _state.updateField { copy(backupMessage = "正在导出…") }
+            val result = backupRepository.export(uri, _state.value.backupPassword.ifBlank { null })
+            _state.updateField {
+                copy(
+                    backupMessage = result.fold(
+                        onSuccess = { "备份已导出，不包含 API Key" },
+                        onFailure = { it.message ?: "导出失败" }
+                    )
+                )
+            }
+        }
+    }
+
+    fun importBackup(uri: Uri) {
+        viewModelScope.launch {
+            _state.updateField { copy(backupMessage = "正在导入…") }
+            val result = backupRepository.import(uri, _state.value.backupPassword.ifBlank { null })
+            _state.updateField {
+                copy(
+                    backupMessage = when (result) {
+                        is ImportResult.Success -> "导入完成：${result.importedSnapshots} 个快照，${result.importedFavorites} 个收藏"
+                        is ImportResult.Failure -> result.message
+                    }
                 )
             }
         }

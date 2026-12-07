@@ -1,5 +1,7 @@
 package com.hongyang.dailyhot.data.local.entity
 
+import kotlinx.serialization.Serializable
+
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -12,6 +14,7 @@ import androidx.room.PrimaryKey
         Index(value = ["date", "source"])
     ]
 )
+@Serializable
 data class HotItemEntity(
     @PrimaryKey val id: Long,
     val date: String,

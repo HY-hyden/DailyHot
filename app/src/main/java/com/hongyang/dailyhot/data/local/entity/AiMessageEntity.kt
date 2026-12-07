@@ -1,5 +1,7 @@
 package com.hongyang.dailyhot.data.local.entity
 
+import kotlinx.serialization.Serializable
+
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -17,6 +19,7 @@ import androidx.room.PrimaryKey
     ],
     indices = [Index("conversationId")]
 )
+@Serializable
 data class AiMessageEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val conversationId: String,

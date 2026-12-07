@@ -27,4 +27,14 @@ interface AiDao {
 
     @Query("DELETE FROM ai_conversations")
     suspend fun clearConversations()
-}
+    @Query("SELECT * FROM ai_conversations")
+    suspend fun allConversationsNow(): List<AiConversationEntity>
+
+    @Query("SELECT * FROM ai_messages")
+    suspend fun allMessagesNow(): List<AiMessageEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertConversations(items: List<AiConversationEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMessages(items: List<AiMessageEntity>)}

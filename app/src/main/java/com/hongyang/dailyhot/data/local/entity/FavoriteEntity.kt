@@ -1,5 +1,7 @@
 package com.hongyang.dailyhot.data.local.entity
 
+import kotlinx.serialization.Serializable
+
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -8,6 +10,7 @@ import androidx.room.PrimaryKey
     tableName = "favorites",
     indices = [Index(value = ["source", "normalizedTitle"], unique = true)]
 )
+@Serializable
 data class FavoriteEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val source: String,

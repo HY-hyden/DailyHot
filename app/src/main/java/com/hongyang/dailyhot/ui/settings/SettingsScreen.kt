@@ -1,5 +1,7 @@
 package com.hongyang.dailyhot.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,11 +23,19 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri -> uri?.let(viewModel::exportBackup) }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let(viewModel::importBackup) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("设置") })
         Column(
@@ -93,6 +103,37 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                     message,
                     color = if (message.contains("成功")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                 )
+            }
+
+            Text("本地备份与迁移", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "备份包含历史榜单、收藏、备注和 AI 会话，不包含 API Key。换手机后重新填写 API Key 即可。",
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedTextField(
+                value = state.backupPassword,
+                onValueChange = viewModel::updateBackupPassword,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("备份密码（可选）") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation()
+            )
+            Button(
+                onClick = {
+                    exportLauncher.launch("DailyHot-backup-${LocalDate.now()}.zip")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("导出备份")
+            }
+            OutlinedButton(
+                onClick = { importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("导入备份")
+            }
+            state.backupMessage?.let { message ->
+                Text(message, color = MaterialTheme.colorScheme.primary)
             }
             Text(
                 "模型请求会把你选中的榜单内容发送给对应服务商；应用不会上传收藏和备注到自建服务器。",

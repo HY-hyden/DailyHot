@@ -46,4 +46,17 @@ interface HotlistDao {
 
     @Query("SELECT DISTINCT date FROM hot_items ORDER BY date DESC")
     fun observeDatesWithItems(): Flow<List<String>>
-}
+    @Query("SELECT * FROM daily_snapshots")
+    suspend fun allSnapshots(): List<DailySnapshotEntity>
+
+    @Query("SELECT * FROM hot_items")
+    suspend fun allItems(): List<HotItemEntity>
+
+    @Query("SELECT * FROM source_statuses")
+    suspend fun allStatuses(): List<SourceStatusEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSnapshots(items: List<DailySnapshotEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertStatuses(items: List<SourceStatusEntity>)}
