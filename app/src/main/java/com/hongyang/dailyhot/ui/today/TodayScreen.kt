@@ -1,32 +1,39 @@
 package com.hongyang.dailyhot.ui.today
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,70 +49,54 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val aiViewModel: NewsAiViewModel = hiltViewModel()
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Column {
-                    Text("今日热榜", fontWeight = FontWeight.Bold)
-                    Text(state.date, style = MaterialTheme.typography.labelMedium)
-                }
-            },
-            actions = {
-                IconButton(onClick = viewModel::refresh, enabled = !state.isRefreshing) {
-                    if (state.isRefreshing) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "刷新热榜")
-                    }
-                }
-            }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        TodayMasthead(
+            date = state.date,
+            isRefreshing = state.isRefreshing,
+            onRefresh = viewModel::refresh
         )
-        state.lastUpdatedAt?.let { timestamp ->
-            Text(
-                text = "最后更新：${formatTime(timestamp)}",
-                modifier = Modifier.padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.labelMedium
-            )
-        }
-        if (state.error != null) {
-            Text(
-                text = state.error.orEmpty(),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
         SourceStatusStrip(state.statuses)
         SourceFilterRow(
             selected = state.selectedSource,
             onSelected = viewModel::selectSource,
-            modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+            modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
         )
-        HorizontalDivider()
+        DividerLine()
         if (state.filteredItems.isEmpty() && !state.isRefreshing) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp),
+                    .padding(28.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("暂无热榜数据", style = MaterialTheme.typography.titleMedium)
-                Text("点击右上角刷新，或等待每日自动更新")
+                Text("热榜暂时空白", style = MaterialTheme.typography.titleLarge)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text("点击右上角刷新，或等待每日自动更新", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                item {
+                    FeedHeading(
+                        count = state.filteredItems.size,
+                        source = state.selectedSource,
+                        updatedAt = state.lastUpdatedAt
+                    )
+                }
                 items(state.filteredItems, key = { it.id }) { item ->
                     HotItemCard(
                         item = item,
@@ -123,28 +114,144 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
 }
 
 @Composable
+private fun TodayMasthead(date: String, isRefreshing: Boolean, onRefresh: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 10.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "THE DAILY BRIEF",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "今日热榜",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = date.replace("-", " / "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            FilledIconButton(
+                onClick = onRefresh,
+                enabled = !isRefreshing,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                if (isRefreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Icon(Icons.Outlined.Refresh, contentDescription = "刷新热榜")
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .padding(top = 12.dp)
+                .width(52.dp)
+                .height(4.dp)
+                .background(MaterialTheme.colorScheme.primary)
+        )
+    }
+}
+
+@Composable
 private fun SourceStatusStrip(statuses: List<SourceStatusEntity>) {
     if (statuses.isEmpty()) return
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        statuses.forEach { status ->
+        statuses.sortedBy { HotSource.entries.indexOf(HotSource.fromStorage(it.source)) }.forEach { status ->
+            val source = HotSource.fromStorage(status.source)
             val ok = status.status != "FAILED"
-            AssistChip(
-                onClick = { },
-                label = {
-                    Text(
-                        if (ok) "${HotSource.fromStorage(status.source).displayName} ${status.itemCount}条"
-                        else "${HotSource.fromStorage(status.source).displayName} 失败"
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(if (ok) Color(0xFF2E8B57) else MaterialTheme.colorScheme.error)
                     )
+                    Text(
+                        text = source.displayName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (ok) {
+                        Text(
+                            text = status.itemCount.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
-            )
+            }
         }
     }
+}
+
+@Composable
+private fun FeedHeading(count: Int, source: HotSource?, updatedAt: Long?) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = source?.displayName ?: "热榜流",
+                style = MaterialTheme.typography.titleLarge
+            )
+            Text(
+                text = "$count 条 · ${updatedAt?.let(::formatTime) ?: "等待更新"}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(
+            text = "LIVE",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+@Composable
+private fun DividerLine() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+    )
 }
 
 private fun formatTime(timestamp: Long): String =

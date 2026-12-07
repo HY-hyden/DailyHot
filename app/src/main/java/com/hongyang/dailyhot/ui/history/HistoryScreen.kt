@@ -1,24 +1,29 @@
 package com.hongyang.dailyhot.ui.history
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -31,7 +36,6 @@ import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val dates by viewModel.dates.collectAsStateWithLifecycle()
@@ -42,31 +46,64 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val aiViewModel: NewsAiViewModel = hiltViewModel()
     var selectedSource by remember { mutableStateOf<HotSource?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Column {
-                    Text("历史热榜", fontWeight = FontWeight.Bold)
-                    Text(selectedDate ?: "选择日期", style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp)
+        ) {
+            Text(
+                "THE ARCHIVE",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text("历史热榜", style = MaterialTheme.typography.displaySmall)
+            Text(
+                selectedDate ?: "选择日期",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Box(
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .height(4.dp)
+                    .fillMaxWidth(0.14f)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+        }
+
         if (dates.isEmpty()) {
             Text(
                 text = "还没有历史快照。每日自动更新后，这里会按日期保存热榜。",
-                modifier = Modifier.padding(24.dp)
+                modifier = Modifier.padding(24.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(dates) { date ->
-                    FilterChip(
-                        selected = selectedDate == date,
-                        onClick = { viewModel.selectDate(date) },
-                        label = { Text(date) }
-                    )
+                    val selected = selectedDate == date
+                    Surface(
+                        modifier = Modifier.clickable { viewModel.selectDate(date) },
+                        shape = RoundedCornerShape(50),
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            text = date,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
             SourceFilterRow(
@@ -76,12 +113,42 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                     viewModel.selectSource(it)
                 }
             )
-            HorizontalDivider()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+            )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                selectedSource?.displayName ?: "当日热榜",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            Text(
+                                "${items.size} 条记录",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            "ARCHIVE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
                 items(items, key = { it.id }) { item ->
                     HotItemCard(
                         item = item,

@@ -7,19 +7,38 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColors = lightColorScheme(
-    primary = BrandRed,
-    onPrimary = androidx.compose.ui.graphics.Color.White,
-    surface = BrandCream,
-    onSurface = BrandDark
+    primary = SignalRed,
+    onPrimary = Color.White,
+    secondary = Cobalt,
+    tertiary = Amber,
+    background = Paper,
+    onBackground = Ink,
+    surface = PaperBright,
+    onSurface = Ink,
+    surfaceVariant = NewsGray,
+    onSurfaceVariant = InkSoft,
+    outline = Line,
+    error = Color(0xFFB3261E)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = BrandRed
+    primary = SignalRedDark,
+    onPrimary = Color(0xFF2B0906),
+    secondary = Color(0xFF75B6D4),
+    tertiary = Color(0xFFE7B25B),
+    background = Night,
+    onBackground = NightText,
+    surface = NightSurface,
+    onSurface = NightText,
+    surfaceVariant = NightVariant,
+    onSurfaceVariant = NightMuted,
+    outline = NightLine,
+    error = Color(0xFFFFB4AB)
 )
 
 @Composable
@@ -31,9 +50,8 @@ fun DailyHotTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = (if (darkTheme) BrandDark else BrandCream).toArgb()
-            window.navigationBarColor = (if (darkTheme) BrandDark else BrandCream).toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
         }
     }
 
