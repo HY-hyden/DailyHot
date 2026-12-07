@@ -105,7 +105,9 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
                 items(state.filteredItems, key = { it.id }) { item ->
                     HotItemCard(
                         item = item,
-                        onOpen = { uriHandler.openUri(item.url) }
+                        onOpen = { uriHandler.openUri(item.url) },
+                        isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
+                        onFavorite = { viewModel.toggleFavorite(item) }
                     )
                 }
             }

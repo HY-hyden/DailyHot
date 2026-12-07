@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.domain.repository.FavoriteRepository
 import com.hongyang.dailyhot.domain.repository.HotlistRepository
 import com.hongyang.dailyhot.domain.usecase.FetchTodayHotlistUseCase
 import com.hongyang.dailyhot.domain.usecase.SaveSnapshotUseCase
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -25,7 +27,8 @@ data class TodayUiState(
     val statuses: List<SourceStatusEntity> = emptyList(),
     val selectedSource: HotSource? = null,
     val isRefreshing: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val favoriteKeys: Set<Pair<String, String>> = emptySet()
 ) {
     val filteredItems: List<HotItemEntity>
         get() = selectedSource?.let { source -> items.filter { it.source == source.name } } ?: items
@@ -37,6 +40,7 @@ data class TodayUiState(
 @HiltViewModel
 class TodayViewModel @Inject constructor(
     private val repository: HotlistRepository,
+    private val favoriteRepository: FavoriteRepository,
     private val fetchTodayHotlist: FetchTodayHotlistUseCase,
     private val saveSnapshot: SaveSnapshotUseCase
 ) : ViewModel() {
@@ -45,7 +49,7 @@ class TodayViewModel @Inject constructor(
     private val refreshing = MutableStateFlow(false)
     private val error = MutableStateFlow<String?>(null)
 
-    val state: StateFlow<TodayUiState> = combine(
+    private val content = combine(
         repository.observeItems(date),
         repository.observeStatuses(date),
         selectedSource,
@@ -60,11 +64,19 @@ class TodayViewModel @Inject constructor(
             isRefreshing = isRefreshing,
             error = message
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = TodayUiState(date)
-    )
+    }
+
+    val state: StateFlow<TodayUiState> = combine(
+        content,
+        favoriteRepository.observeFavorites().map { favorites ->
+            favorites.map { it.source to it.normalizedTitle }.toSet()
+        }
+    ) { value, favoriteKeys -> value.copy(favoriteKeys = favoriteKeys) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TodayUiState(date)
+        )
 
     init {
         viewModelScope.launch {
@@ -74,6 +86,10 @@ class TodayViewModel @Inject constructor(
 
     fun selectSource(source: HotSource?) {
         selectedSource.value = source
+    }
+
+    fun toggleFavorite(item: HotItemEntity) {
+        viewModelScope.launch { favoriteRepository.toggle(item) }
     }
 
     fun refresh() {

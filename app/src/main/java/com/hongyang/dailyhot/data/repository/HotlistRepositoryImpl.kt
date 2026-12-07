@@ -21,6 +21,7 @@ class HotlistRepositoryImpl @Inject constructor(
     private val database: DailyHotDatabase
 ) : HotlistRepository {
     private val dao = database.hotlistDao()
+    private val favoriteDao = database.favoriteDao()
 
     override fun observeSnapshots(): Flow<List<DailySnapshotEntity>> = dao.observeSnapshots()
 
@@ -56,6 +57,15 @@ class HotlistRepositoryImpl @Inject constructor(
             dao.upsertStatuses(merged.statuses)
             dao.deleteItemsForDate(date)
             if (merged.items.isNotEmpty()) dao.upsertItems(merged.items)
+            merged.items.forEach { item ->
+                favoriteDao.updateLatest(
+                    source = item.source,
+                    normalizedTitle = item.normalizedTitle,
+                    date = item.date,
+                    heat = item.heat,
+                    rank = item.rank
+                )
+            }
         }
     }
 }

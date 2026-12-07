@@ -25,21 +25,7 @@ class FavoriteRepositoryImpl @Inject constructor(
             dao.delete(existing)
             false
         } else {
-            dao.insert(
-                FavoriteEntity(
-                    source = item.source,
-                    normalizedTitle = normalized,
-                    title = item.title,
-                    url = item.url,
-                    note = note,
-                    favoriteAt = System.currentTimeMillis(),
-                    firstListedDate = item.date,
-                    latestListedDate = item.date,
-                    latestHeat = item.heat,
-                    latestRank = item.rank,
-                    aiSummary = null
-                )
-            )
+            dao.insert(favoriteForItem(item, null, System.currentTimeMillis()).copy(note = note))
             true
         }
     }

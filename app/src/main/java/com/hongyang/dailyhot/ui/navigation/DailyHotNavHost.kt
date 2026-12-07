@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.hongyang.dailyhot.ui.common.FeaturePlaceholderScreen
+import com.hongyang.dailyhot.ui.favorites.FavoritesScreen
 import com.hongyang.dailyhot.ui.history.HistoryScreen
 import com.hongyang.dailyhot.ui.today.TodayScreen
 
@@ -53,9 +54,7 @@ fun DailyHotNavHost() {
         ) {
             composable(AppDestination.TODAY.route) { TodayScreen() }
             composable(AppDestination.HISTORY.route) { HistoryScreen() }
-            composable(AppDestination.FAVORITES.route) {
-                FeaturePlaceholderScreen("收藏", "收藏功能将在下一步接入")
-            }
+            composable(AppDestination.FAVORITES.route) { FavoritesScreen() }
             composable(AppDestination.AI.route) {
                 FeaturePlaceholderScreen("AI 问答", "配置模型后可对榜单内容提问")
             }

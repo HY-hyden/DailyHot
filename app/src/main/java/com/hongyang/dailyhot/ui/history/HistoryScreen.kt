@@ -33,6 +33,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val dates by viewModel.dates.collectAsStateWithLifecycle()
     val selectedDate by viewModel.selectedDate.collectAsStateWithLifecycle()
     val items by viewModel.filteredItems.collectAsStateWithLifecycle()
+    val favoriteKeys by viewModel.favoriteKeys.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     var selectedSource by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<HotSource?>(null) }
 
@@ -77,7 +78,12 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(items, key = { it.id }) { item ->
-                    HotItemCard(item = item, onOpen = { uriHandler.openUri(item.url) })
+                    HotItemCard(
+                        item = item,
+                        onOpen = { uriHandler.openUri(item.url) },
+                        isFavorite = favoriteKeys.contains(item.source to item.normalizedTitle),
+                        onFavorite = { viewModel.toggleFavorite(item) }
+                    )
                 }
             }
         }

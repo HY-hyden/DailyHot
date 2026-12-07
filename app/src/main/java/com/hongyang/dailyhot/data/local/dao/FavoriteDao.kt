@@ -35,6 +35,9 @@ interface FavoriteDao {
     @Query("UPDATE favorites SET aiSummary = :summary WHERE id = :id")
     suspend fun updateSummary(id: Long, summary: String?)
 
+    @Query("UPDATE favorites SET latestListedDate = :date, latestHeat = :heat, latestRank = :rank WHERE source = :source AND normalizedTitle = :normalizedTitle")
+    suspend fun updateLatest(source: String, normalizedTitle: String, date: String, heat: Long, rank: Int)
+
     @Query("DELETE FROM favorites WHERE id = :id")
     suspend fun deleteById(id: Long)
 }
