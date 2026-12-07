@@ -1,5 +1,6 @@
 package com.hongyang.dailyhot.ui.history
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,13 +36,14 @@ import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.domain.model.HotSource
 import com.hongyang.dailyhot.ui.ai.NewsAiDialog
 import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
+import com.hongyang.dailyhot.ui.reader.AskDoubaoDialog
+import com.hongyang.dailyhot.ui.reader.DoubaoLauncher
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 
 @Composable
 fun HistoryScreen(
     onOpenArticle: (String, String?) -> Unit,
-    onAskDoubao: (HotItemEntity) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val dates by viewModel.dates.collectAsStateWithLifecycle()
@@ -48,7 +51,9 @@ fun HistoryScreen(
     val items by viewModel.filteredItems.collectAsStateWithLifecycle()
     val favoriteKeys by viewModel.favoriteKeys.collectAsStateWithLifecycle()
     val aiViewModel: NewsAiViewModel = hiltViewModel()
+    val context = LocalContext.current
     var selectedSource by remember { mutableStateOf<HotSource?>(null) }
+    var doubaoItem by remember { mutableStateOf<HotItemEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -160,7 +165,7 @@ fun HistoryScreen(
                         isFavorite = favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
-                        onAskDoubao = { onAskDoubao(item) },
+                        onAskDoubao = { doubaoItem = item },
                         displayRank = if (selectedSource == null) index + 1 else item.rank,
                         showSource = selectedSource == null
                     )
@@ -169,4 +174,16 @@ fun HistoryScreen(
         }
     }
     NewsAiDialog(aiViewModel)
+    doubaoItem?.let { item ->
+        AskDoubaoDialog(
+            item = item,
+            onDismiss = { doubaoItem = null },
+            onSend = { question ->
+                doubaoItem = null
+                if (!DoubaoLauncher.open(context, item, question)) {
+                    Toast.makeText(context, "未打开豆包，问题已复制", Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
 }

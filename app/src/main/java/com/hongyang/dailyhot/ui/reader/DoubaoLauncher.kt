@@ -11,8 +11,8 @@ import com.hongyang.dailyhot.domain.model.HotSource
 object DoubaoLauncher {
     private const val DOUBAO_PACKAGE = "com.larus.nova"
 
-    fun open(context: Context, item: HotItemEntity): Boolean {
-        val text = buildShareText(item)
+    fun open(context: Context, item: HotItemEntity, question: String): Boolean {
+        val text = buildShareText(item, question)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, item.title)
@@ -32,11 +32,13 @@ object DoubaoLauncher {
         }
     }
 
-    internal fun buildShareText(item: HotItemEntity): String {
+    internal fun buildShareText(item: HotItemEntity, question: String): String {
         val source = HotSource.fromStorage(item.source).displayName
         return buildString {
-            appendLine("请阅读这条新闻，并结合全网资料帮我分析。")
-            appendLine("标题：${item.title}")
+            appendLine("请阅读下面的新闻，并结合全网资料回答我的问题。")
+            appendLine("我的问题：${question.trim()}")
+            appendLine()
+            appendLine("新闻标题：${item.title}")
             appendLine("来源：$source")
             appendLine("榜单热度：${item.heat}")
             append("链接：${item.url}")

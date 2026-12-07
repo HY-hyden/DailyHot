@@ -1,5 +1,6 @@
 package com.hongyang.dailyhot.ui.today
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +32,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -44,6 +49,8 @@ import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
 import com.hongyang.dailyhot.ui.ai.NewsAiDialog
 import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
+import com.hongyang.dailyhot.ui.reader.AskDoubaoDialog
+import com.hongyang.dailyhot.ui.reader.DoubaoLauncher
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import java.time.Instant
@@ -53,11 +60,12 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun TodayScreen(
     onOpenArticle: (String, String?) -> Unit,
-    onAskDoubao: (HotItemEntity) -> Unit,
     viewModel: TodayViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val aiViewModel: NewsAiViewModel = hiltViewModel()
+    val context = LocalContext.current
+    var doubaoItem by remember { mutableStateOf<HotItemEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -108,7 +116,7 @@ fun TodayScreen(
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
-                        onAskDoubao = { onAskDoubao(item) },
+                        onAskDoubao = { doubaoItem = item },
                         displayRank = if (state.selectedSource == null) index + 1 else item.rank,
                         showSource = state.selectedSource == null,
                         normalizedScore = if (state.selectedSource == null) state.normalizedScores[item.id] else null
@@ -118,6 +126,18 @@ fun TodayScreen(
         }
     }
     NewsAiDialog(aiViewModel)
+    doubaoItem?.let { item ->
+        AskDoubaoDialog(
+            item = item,
+            onDismiss = { doubaoItem = null },
+            onSend = { question ->
+                doubaoItem = null
+                if (!DoubaoLauncher.open(context, item, question)) {
+                    Toast.makeText(context, "未打开豆包，问题已复制", Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
 }
 
 @Composable
