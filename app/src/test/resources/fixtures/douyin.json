@@ -1,1 +1,24 @@
-{"data":{"word_list":[{"word":"抖音新闻1","position":1,"hot_value":600000},{"word":"抖音新闻2","position":2,"hot_value":500000},{"word":"抖音新闻3","position":3,"hot_value":400000}]}}
+{
+  "data": {
+    "word_list": [
+      {
+        "word": "抖音新闻1",
+        "position": 1,
+        "hot_value": 600000,
+        "sentence_id": 101
+      },
+      {
+        "word": "抖音新闻2",
+        "position": 2,
+        "hot_value": 500000,
+        "sentence_id": 102
+      },
+      {
+        "word": "抖音新闻3",
+        "position": 3,
+        "hot_value": 400000,
+        "sentence_id": 103
+      }
+    ]
+  }
+}

@@ -40,6 +40,7 @@ class SourceAdapterTest {
         val items = DouyinSourceAdapter(FixtureJsonFetcher("douyin.json")).fetch()
         assertEquals(3, items.size)
         assertEquals("抖音新闻1", items.first().title)
+        assertEquals("https://www.douyin.com/hot/101", items.first().url)
     }
 
     @Test

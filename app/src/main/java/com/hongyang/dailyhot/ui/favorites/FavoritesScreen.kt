@@ -40,7 +40,10 @@ import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import com.hongyang.dailyhot.ui.components.formatHeat
 
 @Composable
-fun FavoritesScreen(viewModel: FavoritesViewModel = hiltViewModel()) {
+fun FavoritesScreen(
+    onOpenArticle: (String) -> Unit,
+    viewModel: FavoritesViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<FavoriteEntity?>(null) }
 
@@ -111,7 +114,8 @@ fun FavoritesScreen(viewModel: FavoritesViewModel = hiltViewModel()) {
             favorite = favorite,
             onDismiss = { selected = null },
             onSaveNote = { note -> viewModel.setNote(favorite.id, note) },
-            onRemove = { viewModel.remove(favorite.id) }
+            onRemove = { viewModel.remove(favorite.id) },
+            onOpenLink = { onOpenArticle(favorite.url) }
         )
     }
 }

@@ -24,14 +24,16 @@ class DouyinSourceAdapter @Inject constructor(
             val entry = element.asObject() ?: return@mapNotNull null
             val title = entry.string("word") ?: return@mapNotNull null
             val rank = entry.int("position").takeIf { it > 0 } ?: return@mapNotNull null
-            val encoded = URLEncoder.encode(title, Charsets.UTF_8.name()).replace("+", "%20")
+            val sentenceId = entry.string("sentence_id")
+            val fallbackWord = URLEncoder.encode(title, Charsets.UTF_8.name()).replace("+", "%20")
             createHotItem(
                 source = source,
                 date = date,
                 rank = rank,
                 title = title,
                 heat = entry.long("hot_value"),
-                url = "https://www.douyin.com/search/$encoded"
+                url = sentenceId?.let { "https://www.douyin.com/hot/$it" }
+                    ?: "https://www.douyin.com/search/$fallbackWord"
             )
         }.distinctBy { it.title }.take(12)
     }

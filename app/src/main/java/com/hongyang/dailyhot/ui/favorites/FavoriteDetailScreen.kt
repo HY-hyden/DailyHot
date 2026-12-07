@@ -16,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.hongyang.dailyhot.data.local.entity.FavoriteEntity
@@ -27,10 +26,10 @@ fun FavoriteDetailDialog(
     favorite: FavoriteEntity,
     onDismiss: () -> Unit,
     onSaveNote: (String) -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    onOpenLink: () -> Unit
 ) {
     var note by remember(favorite.id) { mutableStateOf(favorite.note) }
-    val uriHandler = LocalUriHandler.current
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -59,7 +58,7 @@ fun FavoriteDetailDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(onClick = { uriHandler.openUri(favorite.url) }) { Text("打开原链接") }
+                    TextButton(onClick = onOpenLink) { Text("打开原链接") }
                     TextButton(onClick = { onRemove(); onDismiss() }) { Text("取消收藏") }
                 }
                 Row(
