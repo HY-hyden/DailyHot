@@ -49,7 +49,8 @@ fun HotItemCard(
     onSummarize: (() -> Unit)? = null,
     onAskAi: (() -> Unit)? = null,
     displayRank: Int = item.rank,
-    showSource: Boolean = true
+    showSource: Boolean = true,
+    normalizedScore: Int? = null
 ) {
     val source = HotSource.fromStorage(item.source)
     val accent = sourceAccent(source)
@@ -99,6 +100,18 @@ fun HotItemCard(
                         )
                     }
                     Spacer(modifier = Modifier.weight(1f))
+                    if (normalizedScore != null) {
+                        Text(
+                            text = "综合 $normalizedScore",
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                    }
                     Text(
                         text = formatHeat(item.heat),
                         modifier = Modifier

@@ -94,6 +94,31 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 )
             }
 
+            Text("全网搜索配置", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "使用 Tavily 搜索全网资料。搜索 Key 与 AI 模型 Key 分开保存。",
+                style = MaterialTheme.typography.bodySmall
+            )
+            NativeTextField(
+                value = state.searchApiKey,
+                onValueChange = viewModel::updateSearchApiKey,
+                label = "Tavily Search API Key",
+                password = true
+            )
+            OutlinedButton(
+                onClick = viewModel::testSearchConnection,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isTestingSearch
+            ) {
+                Text(if (state.isTestingSearch) "正在测试搜索…" else "测试搜索连接")
+            }
+            state.searchMessage?.let { message ->
+                Text(
+                    message,
+                    color = if (message.contains("成功")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                )
+            }
+
             Text("本地备份与迁移", style = MaterialTheme.typography.titleLarge)
             Text(
                 "备份包含历史榜单、收藏、备注和 AI 会话，不包含 API Key。换手机后重新填写 API Key 即可。",

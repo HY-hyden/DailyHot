@@ -75,7 +75,7 @@ fun TodayScreen(
             modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
         )
         DividerLine()
-        if (state.filteredItems.isEmpty() && !state.isRefreshing) {
+        if (state.displayItems.isEmpty() && !state.isRefreshing) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -95,12 +95,12 @@ fun TodayScreen(
             ) {
                 item {
                     FeedHeading(
-                        count = state.filteredItems.size,
+                        count = state.displayItems.size,
                         source = state.selectedSource,
                         updatedAt = state.lastUpdatedAt
                     )
                 }
-                itemsIndexed(state.filteredItems, key = { _, item -> item.id }) { index, item ->
+                itemsIndexed(state.displayItems, key = { _, item -> item.id }) { index, item ->
                     HotItemCard(
                         item = item,
                         onOpen = { onOpenArticle(item.url, item.title) },
@@ -109,7 +109,8 @@ fun TodayScreen(
                         onSummarize = { aiViewModel.summarize(item) },
                         onAskAi = { aiViewModel.openAsk(item) },
                         displayRank = if (state.selectedSource == null) index + 1 else item.rank,
-                        showSource = state.selectedSource == null
+                        showSource = state.selectedSource == null,
+                        normalizedScore = if (state.selectedSource == null) state.normalizedScores[item.id] else null
                     )
                 }
             }

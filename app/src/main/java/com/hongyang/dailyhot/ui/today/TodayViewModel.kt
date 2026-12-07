@@ -9,6 +9,8 @@ import com.hongyang.dailyhot.domain.repository.FavoriteRepository
 import com.hongyang.dailyhot.domain.repository.HotlistRepository
 import com.hongyang.dailyhot.domain.usecase.FetchTodayHotlistUseCase
 import com.hongyang.dailyhot.domain.usecase.SaveSnapshotUseCase
+import com.hongyang.dailyhot.ui.ranking.normalizedHeatScores
+import com.hongyang.dailyhot.ui.ranking.sortByNormalizedHeat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,17 +30,10 @@ data class TodayUiState(
     val selectedSource: HotSource? = null,
     val isRefreshing: Boolean = false,
     val error: String? = null,
-    val favoriteKeys: Set<Pair<String, String>> = emptySet()
+    val favoriteKeys: Set<Pair<String, String>> = emptySet(),
+    val displayItems: List<HotItemEntity> = emptyList(),
+    val normalizedScores: Map<Long, Int> = emptyMap()
 ) {
-    val filteredItems: List<HotItemEntity>
-        get() = selectedSource?.let { source ->
-            items.filter { it.source == source.name }.sortedBy { it.rank }
-        } ?: items.sortedWith(
-            compareByDescending<HotItemEntity> { it.heat }
-                .thenBy { HotSource.entries.indexOf(HotSource.fromStorage(it.source)) }
-                .thenBy { it.rank }
-        )
-
     val lastUpdatedAt: Long?
         get() = statuses.maxOfOrNull { it.fetchedAt } ?: items.maxOfOrNull { it.fetchedAt }
 }
@@ -62,13 +57,21 @@ class TodayViewModel @Inject constructor(
         refreshing,
         error
     ) { items, statuses, source, isRefreshing, message ->
+        val scores = normalizedHeatScores(items)
+        val displayItems = if (source == null) {
+            sortByNormalizedHeat(items, scores)
+        } else {
+            items.filter { it.source == source.name }.sortedBy { it.rank }
+        }
         TodayUiState(
             date = date,
             items = items,
             statuses = statuses,
             selectedSource = source,
             isRefreshing = isRefreshing,
-            error = message
+            error = message,
+            displayItems = displayItems,
+            normalizedScores = scores
         )
     }
 

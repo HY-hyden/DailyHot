@@ -21,9 +21,18 @@ class SecretStore @Inject constructor(
 ) {
     private val preferences = context.getSharedPreferences("dailyhot_secrets", Context.MODE_PRIVATE)
 
-    suspend fun saveApiKey(value: String) = withContext(Dispatchers.IO) {
+    suspend fun saveApiKey(value: String) = saveSecret(KEY_AI_API, value)
+    suspend fun readApiKey(): String? = readSecret(KEY_AI_API)
+    suspend fun saveSearchApiKey(value: String) = saveSecret(KEY_SEARCH_API, value)
+    suspend fun readSearchApiKey(): String? = readSecret(KEY_SEARCH_API)
+
+    suspend fun clear() = withContext(Dispatchers.IO) {
+        preferences.edit().remove(KEY_AI_API).remove(KEY_SEARCH_API).apply()
+    }
+
+    private suspend fun saveSecret(preferenceKey: String, value: String) = withContext(Dispatchers.IO) {
         if (value.isBlank()) {
-            preferences.edit().remove(KEY_API).apply()
+            preferences.edit().remove(preferenceKey).apply()
             return@withContext
         }
         val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -31,11 +40,11 @@ class SecretStore @Inject constructor(
         val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
         val payload = Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
             Base64.encodeToString(encrypted, Base64.NO_WRAP)
-        preferences.edit().putString(KEY_API, payload).apply()
+        preferences.edit().putString(preferenceKey, payload).apply()
     }
 
-    suspend fun readApiKey(): String? = withContext(Dispatchers.IO) {
-        val payload = preferences.getString(KEY_API, null) ?: return@withContext null
+    private suspend fun readSecret(preferenceKey: String): String? = withContext(Dispatchers.IO) {
+        val payload = preferences.getString(preferenceKey, null) ?: return@withContext null
         runCatching {
             val parts = payload.split(":", limit = 2)
             val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -46,10 +55,6 @@ class SecretStore @Inject constructor(
             )
             String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), Charsets.UTF_8)
         }.getOrNull()
-    }
-
-    suspend fun clear() = withContext(Dispatchers.IO) {
-        preferences.edit().remove(KEY_API).apply()
     }
 
     private fun getOrCreateKey(): SecretKey {
@@ -71,7 +76,8 @@ class SecretStore @Inject constructor(
 
     private companion object {
         const val KEY_ALIAS = "dailyhot_api_key"
-        const val KEY_API = "api_key"
+        const val KEY_AI_API = "api_key"
+        const val KEY_SEARCH_API = "search_api_key"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
     }
 }

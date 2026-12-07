@@ -22,11 +22,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,6 +42,7 @@ import com.hongyang.dailyhot.ui.components.NativeTextField
 @Composable
 fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -76,6 +80,25 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
                     }
                 )
             }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("联网搜索", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "使用 Tavily 搜索全网并附参考来源",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(
+                checked = state.webSearchEnabled,
+                onCheckedChange = { viewModel.toggleWebSearch() }
+            )
         }
         if (state.contextType == AiContextType.HISTORY_DATE) {
             OutlinedTextField(
@@ -125,7 +148,23 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
                 MessageCard(message)
             }
             if (state.isSending) {
-                item { Text("AI 正在思考…", style = MaterialTheme.typography.labelMedium) }
+                item {
+                    Text(
+                        if (state.webSearchEnabled) "正在搜索全网并整理答案…" else "AI 正在思考…",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+            if (state.sources.isNotEmpty()) {
+                item { Text("参考来源", style = MaterialTheme.typography.titleMedium) }
+                items(state.sources, key = { it.url }) { source ->
+                    TextButton(
+                        onClick = { uriHandler.openUri(source.url) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(source.title, modifier = Modifier.fillMaxWidth())
+                    }
+                }
             }
         }
         Row(

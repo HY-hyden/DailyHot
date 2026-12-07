@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hongyang.dailyhot.data.local.entity.AiConversationEntity
 import com.hongyang.dailyhot.data.local.entity.AiMessageEntity
 import com.hongyang.dailyhot.data.repository.AiConversationRepository
+import com.hongyang.dailyhot.data.search.SearchSource
 import com.hongyang.dailyhot.domain.model.AiContextType
 import com.hongyang.dailyhot.domain.usecase.AskAiQuestionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +30,9 @@ data class AiUiState(
     val error: String? = null,
     val conversations: List<AiConversationEntity> = emptyList(),
     val messages: List<AiMessageEntity> = emptyList(),
-    val currentConversationId: String? = null
+    val currentConversationId: String? = null,
+    val webSearchEnabled: Boolean = false,
+    val sources: List<SearchSource> = emptyList()
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -44,6 +47,8 @@ class AiViewModel @Inject constructor(
     private val sending = MutableStateFlow(false)
     private val error = MutableStateFlow<String?>(null)
     private val conversationId = MutableStateFlow<String?>(null)
+    private val webSearchEnabled = MutableStateFlow(false)
+    private val sources = MutableStateFlow<List<SearchSource>>(emptyList())
 
     private val messages = conversationId.flatMapLatest { id ->
         if (id == null) flowOf(emptyList()) else repository.observeMessages(id)
@@ -64,6 +69,10 @@ class AiViewModel @Inject constructor(
             error = messageError
         )
     }.let { base ->
+        combine(base, webSearchEnabled, sources) { value, searchEnabled, searchSources ->
+            value.copy(webSearchEnabled = searchEnabled, sources = searchSources)
+        }
+    }.let { base ->
         combine(base, repository.observeConversations(), messages, conversationId) { value, conversations, messageList, id ->
             value.copy(conversations = conversations, messages = messageList, currentConversationId = id)
         }
@@ -81,6 +90,10 @@ class AiViewModel @Inject constructor(
         question.value = value
     }
 
+    fun toggleWebSearch() {
+        webSearchEnabled.value = !webSearchEnabled.value
+    }
+
     fun send() {
         val text = question.value.trim()
         if (text.isEmpty() || sending.value) return
@@ -94,9 +107,15 @@ class AiViewModel @Inject constructor(
             }
             repository.append(id, "user", text)
             question.value = ""
-            val result = askAiQuestion(contextType.value, contextDate.value, text)
+            val result = askAiQuestion(
+                contextType = contextType.value,
+                contextDate = contextDate.value,
+                question = text,
+                webSearch = webSearchEnabled.value
+            )
             result.onSuccess { answer ->
-                repository.append(id, "assistant", answer)
+                sources.value = answer.sources
+                repository.append(id, "assistant", answer.text)
             }.onFailure {
                 error.value = it.message ?: "AI 请求失败"
             }

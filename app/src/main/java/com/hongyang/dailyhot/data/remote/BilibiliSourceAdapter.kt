@@ -2,6 +2,9 @@ package com.hongyang.dailyhot.data.remote
 
 import com.hongyang.dailyhot.domain.model.HotItem
 import com.hongyang.dailyhot.domain.model.HotSource
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -13,17 +16,20 @@ class BilibiliSourceAdapter @Inject constructor(
 
     override suspend fun fetch(): List<HotItem> {
         val date = todayInChina()
-        val entries = buildList {
-            for (page in 1..5) {
-                val root = fetcher.fetch(
-                    "https://api.bilibili.com/x/web-interface/popular?pn=$page&ps=20",
-                    "https://www.bilibili.com/"
-                ).asObject() ?: throw HotSourceException("B站返回格式异常")
-                val pageItems = root.obj("data")?.array("list")
-                    ?: throw HotSourceException("B站缺少 list 数据")
-                addAll(pageItems)
-                if (pageItems.isEmpty()) break
-            }
+        val pages = coroutineScope {
+            (1..5).map { page ->
+                async {
+                    fetcher.fetch(
+                        "https://api.bilibili.com/x/web-interface/popular?pn=$page&ps=20",
+                        "https://www.bilibili.com/"
+                    )
+                }
+            }.awaitAll()
+        }
+        val entries = pages.flatMap { page ->
+            val root = page.asObject() ?: throw HotSourceException("B站返回格式异常")
+            root.obj("data")?.array("list")
+                ?: throw HotSourceException("B站缺少 list 数据")
         }
 
         return entries.mapIndexedNotNull { index, element ->
