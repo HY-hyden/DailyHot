@@ -50,7 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import java.util.concurrent.atomic.AtomicBoolean
+
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
@@ -66,7 +66,7 @@ fun ArticleReaderScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var loadedUrl by remember { mutableStateOf<String?>(null) }
     var currentUrl by remember { mutableStateOf(url) }
-    val douyinHotHandled = remember(url) { AtomicBoolean(false) }
+
 
     val chromeClient = remember(activity) {
         ArticleWebChromeClient(activity) { progress = it }
@@ -104,47 +104,7 @@ fun ArticleReaderScreen(
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    val parsed = url?.let(Uri::parse)
-                    if (parsed?.host?.endsWith("douyin.com") == true &&
-                        parsed.pathSegments.firstOrNull() == "hot" &&
-                        douyinHotHandled.compareAndSet(false, true)
-                    ) {
-                        view?.evaluateJavascript(
-                            """
-                            (function () {
-                              var tries = 0;
-                              function parseHot(text) {
-                                var matches = (text || '').match(/(\d+(?:\.\d+)?)(万|亿)?/g);
-                                if (!matches || !matches.length) return 0;
-                                var last = matches[matches.length - 1];
-                                var parts = last.match(/(\d+(?:\.\d+)?)(万|亿)?/);
-                                if (!parts) return 0;
-                                var value = parseFloat(parts[1]);
-                                if (parts[2] === '亿') value *= 100000000;
-                                if (parts[2] === '万') value *= 10000;
-                                return value;
-                              }
-                              var timer = setInterval(function () {
-                                var cards = Array.from(document.querySelectorAll('li'))
-                                  .map(function (card) {
-                                    var link = card.querySelector('a[href*="/video/"]');
-                                    if (!link || !/\/video\/\d+/.test(link.href)) return null;
-                                    return { href: link.href, hot: parseHot(card.innerText) };
-                                  })
-                                  .filter(Boolean)
-                                  .sort(function (a, b) { return b.hot - a.hot; });
-                                if (cards.length) {
-                                  clearInterval(timer);
-                                  window.location.href = cards[0].href;
-                                } else if (++tries > 40) {
-                                  clearInterval(timer);
-                                }
-                              }, 500);
-                            })();
-                            """.trimIndent(),
-                            null
-                        )
-                    }
+                    if (url != null) currentUrl = url
                 }
 
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
