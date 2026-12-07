@@ -16,11 +16,13 @@ import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +43,7 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
         TopAppBar(
             title = { Text("AI 新闻问答", fontWeight = FontWeight.Bold) },
             actions = {
-                IconButton(onClick = viewModel::newConversation) {
+                TextButton(onClick = viewModel::newConversation) {
                     Text("新会话")
                 }
                 IconButton(onClick = viewModel::clearCurrentConversation) {
@@ -59,7 +61,8 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(AiContextType.entries) { type ->
-                AssistChip(
+                FilterChip(
+                    selected = state.contextType == type,
                     onClick = { viewModel.selectContext(type) },
                     label = {
                         Text(
