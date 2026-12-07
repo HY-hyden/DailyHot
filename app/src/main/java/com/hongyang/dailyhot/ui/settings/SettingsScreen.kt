@@ -83,7 +83,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 
             Text("本地备份与迁移", style = MaterialTheme.typography.titleLarge)
             Text(
-                "备份包含历史榜单、收藏、感想和笔记，不包含任何 API Key。",
+                "备份包含历史榜单、收藏、感想、标签和笔记，不包含系统密钥或外部凭据。",
                 style = MaterialTheme.typography.bodySmall
             )
             NativeTextField(

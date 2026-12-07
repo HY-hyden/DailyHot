@@ -17,8 +17,8 @@ class NavigationTest {
     fun bottomNavigation_reachesMainDestinations() {
         openDestination("历史", "历史热榜")
         openDestination("收藏", "我的收藏")
-        openDestination("AI", "AI 新闻问答")
-        openDestination("设置", "AI 模型配置")
+        openDestination("笔记", "我的笔记")
+        openDestination("设置", "关注关键词")
     }
 
     private fun openDestination(navLabel: String, screenTitle: String) {

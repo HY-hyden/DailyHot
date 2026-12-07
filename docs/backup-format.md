@@ -18,11 +18,11 @@ payload.enc
 
 `manifest.json` 包含：
 
-- schemaVersion：当前为 1
-- createdAt：创建时间
-- encrypted：是否加密
+- `schemaVersion`：归档格式版本，当前为 1
+- `createdAt`：创建时间
+- `encrypted`：是否加密
 
-`payload.enc` 使用密码派生密钥和 AES-256-GCM 加密。密码不会保存在备份中。
+`payload.enc` 使用 PBKDF2 派生密钥和 AES-256-GCM 加密。密码不会保存在备份中。
 
 ## 数据范围
 
@@ -31,9 +31,9 @@ payload.enc
 - 每日快照
 - 热榜新闻
 - 来源抓取状态
-- 收藏和备注
-- AI 会话
-- AI 非敏感设置
+- 收藏与备注
+- 个人感想与标签
+- 为兼容旧版本保留的 AI 会话字段
 
 不包含：
 

@@ -13,3 +13,5 @@ app/build/
 /*.db
 /*.db-*
 /*.png
+.tmp-*
+.ui-*
