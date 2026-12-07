@@ -39,7 +39,7 @@ import com.hongyang.dailyhot.ui.components.SourceFilterRow
 
 @Composable
 fun HistoryScreen(
-    onOpenArticle: (String) -> Unit,
+    onOpenArticle: (String, String?) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val dates by viewModel.dates.collectAsStateWithLifecycle()
@@ -156,7 +156,7 @@ fun HistoryScreen(
                 itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
                     HotItemCard(
                         item = item,
-                        onOpen = { onOpenArticle(item.url) },
+                        onOpen = { onOpenArticle(item.url, item.title) },
                         isFavorite = favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },

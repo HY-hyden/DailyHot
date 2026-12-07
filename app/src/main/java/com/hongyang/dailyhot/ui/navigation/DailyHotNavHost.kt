@@ -40,8 +40,8 @@ fun DailyHotNavHost() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppDestination.TODAY.route
     val context = LocalContext.current
-    val openArticle: (String) -> Unit = { url ->
-        if (!ExternalVideoLauncher.open(context, url)) {
+    val openArticle: (String, String?) -> Unit = { url, title ->
+        if (!ExternalVideoLauncher.open(context, url, title)) {
             navController.navigate("$READER_ROUTE/${Uri.encode(url)}")
         }
     }

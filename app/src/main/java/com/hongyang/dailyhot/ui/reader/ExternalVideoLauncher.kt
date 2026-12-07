@@ -9,11 +9,11 @@ object ExternalVideoLauncher {
     private const val BILIBILI_PACKAGE = "tv.danmaku.bili"
     private const val DOUYIN_PACKAGE = "com.ss.android.ugc.aweme"
 
-    fun open(context: Context, url: String): Boolean {
+    fun open(context: Context, url: String, title: String? = null): Boolean {
         val uri = Uri.parse(url)
         val target = when {
             uri.host?.endsWith("bilibili.com") == true -> bilibiliIntent(uri)
-            uri.host?.endsWith("douyin.com") == true -> douyinIntent(uri)
+            uri.host?.endsWith("douyin.com") == true -> douyinIntent(title)
             else -> null
         } ?: return false
 
@@ -42,11 +42,11 @@ object ExternalVideoLauncher {
         ).setPackage(BILIBILI_PACKAGE)
     }
 
-    private fun douyinIntent(uri: Uri): Intent {
-        val encodedUrl = Uri.encode(uri.toString())
+    private fun douyinIntent(title: String?): Intent? {
+        if (title.isNullOrBlank()) return null
         return Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("snssdk1128://webview?url=$encodedUrl")
+            Uri.parse("snssdk1128://search?keyword=${Uri.encode(title)}")
         ).setPackage(DOUYIN_PACKAGE)
     }
 }

@@ -41,7 +41,7 @@ import com.hongyang.dailyhot.ui.components.formatHeat
 
 @Composable
 fun FavoritesScreen(
-    onOpenArticle: (String) -> Unit,
+    onOpenArticle: (String, String?) -> Unit,
     viewModel: FavoritesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -115,7 +115,7 @@ fun FavoritesScreen(
             onDismiss = { selected = null },
             onSaveNote = { note -> viewModel.setNote(favorite.id, note) },
             onRemove = { viewModel.remove(favorite.id) },
-            onOpenLink = { onOpenArticle(favorite.url) }
+            onOpenLink = { onOpenArticle(favorite.url, favorite.title) }
         )
     }
 }

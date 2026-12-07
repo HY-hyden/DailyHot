@@ -52,7 +52,7 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun TodayScreen(
-    onOpenArticle: (String) -> Unit,
+    onOpenArticle: (String, String?) -> Unit,
     viewModel: TodayViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -103,7 +103,7 @@ fun TodayScreen(
                 itemsIndexed(state.filteredItems, key = { _, item -> item.id }) { index, item ->
                     HotItemCard(
                         item = item,
-                        onOpen = { onOpenArticle(item.url) },
+                        onOpen = { onOpenArticle(item.url, item.title) },
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
