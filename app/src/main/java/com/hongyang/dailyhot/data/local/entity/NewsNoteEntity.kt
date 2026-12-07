@@ -20,6 +20,7 @@ data class NewsNoteEntity(
     val title: String,
     val url: String,
     val content: String,
+    val tags: String = "",
     val createdAt: Long,
     val updatedAt: Long,
     val lastListedDate: String,

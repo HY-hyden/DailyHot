@@ -40,7 +40,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.domain.model.HistoryDateSummary
+import com.hongyang.dailyhot.domain.model.HistorySearchResult
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.domain.util.matchesFollowedTitle
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.NativeTextField
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
@@ -102,6 +104,7 @@ fun HistoryScreen(
                 results = state.searchResults,
                 modifier = Modifier.weight(1f),
                 favoriteKeys = state.favoriteKeys,
+                followedKeywords = state.followedKeywords,
                 notesByKey = notesByKey,
                 onOpenArticle = onOpenArticle,
                 onToggleFavorite = viewModel::toggleFavorite,
@@ -143,7 +146,7 @@ fun HistoryScreen(
             sourceName = HotSource.fromStorage(item.source).displayName,
             initialContent = existing?.content.orEmpty(),
             onDismiss = { thoughtItem = null },
-            onSave = { content ->
+            onSave = { content, _ ->
                 notesViewModel.saveThought(item, content)
                 thoughtItem = null
             },
@@ -242,9 +245,10 @@ private fun HistoryDateCard(summary: HistoryDateSummary, onClick: () -> Unit) {
 
 @Composable
 private fun SearchResults(
-    results: List<HotItemEntity>,
+    results: List<HistorySearchResult>,
     modifier: Modifier = Modifier,
     favoriteKeys: Set<Pair<String, String>>,
+    followedKeywords: List<String>,
     notesByKey: Map<Pair<String, String>, com.hongyang.dailyhot.data.local.entity.NewsNoteEntity>,
     onOpenArticle: (String, String?) -> Unit,
     onToggleFavorite: (HotItemEntity) -> Unit,
@@ -265,21 +269,19 @@ private fun SearchResults(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        itemsIndexed(results, key = { _, item -> item.id }, contentType = { _, _ -> "search-result" }) { index, item ->
-            if (index == 0 || results[index - 1].date != item.date) {
-                Text(
-                    item.date,
-                    modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            val key = item.source to item.normalizedTitle
+        itemsIndexed(results, key = { _, result -> "${result.source}|${result.normalizedTitle}" }, contentType = { _, _ -> "search-result" }) { _, result ->
+            val item = result.latestItem
+            val key = result.source to result.normalizedTitle
             val open = remember(item.id) { { onOpenArticle(item.url, item.title) } }
             val favorite = remember(item.id) { { onToggleFavorite(item) } }
             val thought = remember(item.id) { { onThought(item) } }
             val doubao = remember(item.id) { { onAskDoubao(item) } }
+            Text(
+                "上榜 ${result.occurrenceCount} 次 · 最近 ${result.latestDate} · 最高第 ${result.bestRank} 名",
+                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
             HotItemCard(
                 item = item,
                 onOpen = open,
@@ -287,6 +289,7 @@ private fun SearchResults(
                 onFavorite = favorite,
                 onThought = thought,
                 hasThought = notesByKey.containsKey(key),
+                isFollowed = matchesFollowedTitle(item.title, followedKeywords),
                 onAskDoubao = doubao,
                 displayRank = item.rank,
                 showSource = true

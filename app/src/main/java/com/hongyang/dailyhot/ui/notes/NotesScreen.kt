@@ -1,8 +1,12 @@
 package com.hongyang.dailyhot.ui.notes
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +18,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,9 +34,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -38,11 +46,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.NewsNoteEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.domain.util.buildNotesMarkdown
+import com.hongyang.dailyhot.domain.util.parseNoteTags
 import com.hongyang.dailyhot.ui.components.NativeTextField
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun NotesScreen(
@@ -50,7 +64,30 @@ fun NotesScreen(
     viewModel: NotesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NewsNoteEntity?>(null) }
+    var pendingMarkdown by remember { mutableStateOf("") }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val success = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                            output.writer(Charsets.UTF_8).use { it.write(pendingMarkdown) }
+                        } ?: error("无法打开文件")
+                    }.isSuccess
+                }
+                Toast.makeText(
+                    context,
+                    if (success) "Markdown 已导出" else "导出失败",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -75,9 +112,31 @@ fun NotesScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(
+                    onClick = { state.allNotes.randomOrNull()?.let { editing = it } },
+                    enabled = state.allNotes.isNotEmpty()
+                ) {
+                    Text("随机回顾")
+                }
+                TextButton(
+                    onClick = {
+                        pendingMarkdown = buildNotesMarkdown(state.allNotes)
+                        exportLauncher.launch("DailyHot-notes-${LocalDate.now()}.md")
+                    },
+                    enabled = state.allNotes.isNotEmpty()
+                ) {
+                    Text("导出 Markdown")
+                }
+            }
             Box(
                 modifier = Modifier
-                    .padding(top = 12.dp)
+                    .padding(top = 6.dp)
                     .height(4.dp)
                     .fillMaxWidth(0.14f)
                     .background(MaterialTheme.colorScheme.primary)
@@ -94,6 +153,28 @@ fun NotesScreen(
             selected = state.selectedSource,
             onSelected = viewModel::selectSource
         )
+        if (state.availableTags.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = state.selectedTag == null,
+                    onClick = { viewModel.selectTag(null) },
+                    label = { Text("全部标签") }
+                )
+                state.availableTags.forEach { tag ->
+                    FilterChip(
+                        selected = state.selectedTag == tag,
+                        onClick = { viewModel.selectTag(if (state.selectedTag == tag) null else tag) },
+                        label = { Text(tag) }
+                    )
+                }
+            }
+        }
 
         if (state.notes.isEmpty()) {
             Text(
@@ -128,9 +209,11 @@ fun NotesScreen(
             title = note.title,
             sourceName = HotSource.fromStorage(note.source).displayName,
             initialContent = note.content,
+            initialTags = com.hongyang.dailyhot.domain.util.parseNoteTags(note.tags).joinToString("，"),
+            showTags = true,
             onDismiss = { editing = null },
-            onSave = { content ->
-                viewModel.updateNote(note, content)
+            onSave = { content, tags ->
+                viewModel.updateNote(note, content, tags)
                 editing = null
             },
             onDelete = {
@@ -191,6 +274,14 @@ private fun NoteCard(
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis
             )
+            val tags = parseNoteTags(note.tags)
+            if (tags.isNotEmpty()) {
+                Text(
+                    tags.joinToString("  ") { "#$it" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             TextButton(
                 onClick = onOpenArticle,
                 modifier = Modifier.align(Alignment.End)

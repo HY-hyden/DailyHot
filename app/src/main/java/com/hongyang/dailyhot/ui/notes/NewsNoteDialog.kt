@@ -31,11 +31,14 @@ fun NewsNoteDialog(
     title: String,
     sourceName: String,
     initialContent: String,
+    initialTags: String = "",
+    showTags: Boolean = false,
     onDismiss: () -> Unit,
-    onSave: (String) -> Unit,
+    onSave: (String, List<String>) -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
     var content by remember(title, initialContent) { mutableStateOf(initialContent) }
+    var tagsText by remember(title, initialTags) { mutableStateOf(initialTags) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -71,6 +74,14 @@ fun NewsNoteDialog(
                     singleLine = false,
                     minLines = 5
                 )
+                if (showTags) {
+                    NativeTextField(
+                        value = tagsText,
+                        onValueChange = { tagsText = it },
+                        label = "标签（用逗号分隔）",
+                        modifier = Modifier.padding(top = 10.dp)
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -92,10 +103,16 @@ fun NewsNoteDialog(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = onDismiss) { Text("取消") }
-                        Button(onClick = { onSave(content.trim()) }) { Text("保存") }
+                        Button(onClick = { onSave(content.trim(), parseTagInput(tagsText)) }) { Text("保存") }
                     }
                 }
             }
         }
     }
 }
+
+private fun parseTagInput(value: String): List<String> =
+    value.split(Regex("[，,|\\s]+"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()

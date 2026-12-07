@@ -3,10 +3,13 @@ package com.hongyang.dailyhot.ui.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
+import com.hongyang.dailyhot.data.settings.FollowKeywordRepository
 import com.hongyang.dailyhot.domain.model.HistoryDateSummary
+import com.hongyang.dailyhot.domain.model.HistorySearchResult
 import com.hongyang.dailyhot.domain.model.HotSource
 import com.hongyang.dailyhot.domain.repository.FavoriteRepository
 import com.hongyang.dailyhot.domain.repository.HotlistRepository
+import com.hongyang.dailyhot.domain.usecase.aggregateHistorySearchResults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,8 +30,9 @@ data class HistoryUiState(
     val dates: List<HistoryDateSummary> = emptyList(),
     val query: String = "",
     val selectedSource: HotSource? = null,
-    val searchResults: List<HotItemEntity> = emptyList(),
-    val favoriteKeys: Set<Pair<String, String>> = emptySet()
+    val searchResults: List<HistorySearchResult> = emptyList(),
+    val favoriteKeys: Set<Pair<String, String>> = emptySet(),
+    val followedKeywords: List<String> = emptyList()
 ) {
     val isSearching: Boolean get() = query.isNotBlank()
 }
@@ -37,7 +41,8 @@ data class HistoryUiState(
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val repository: HotlistRepository,
-    private val favoriteRepository: FavoriteRepository
+    private val favoriteRepository: FavoriteRepository,
+    followKeywordRepository: FollowKeywordRepository
 ) : ViewModel() {
     private val query = MutableStateFlow("")
     private val selectedSource = MutableStateFlow<HotSource?>(null)
@@ -60,19 +65,31 @@ class HistoryViewModel @Inject constructor(
         .map { favorites -> favorites.map { it.source to it.normalizedTitle }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    private val followedKeywords = followKeywordRepository.keywords.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
+
+    private val userState = combine(favoriteKeys, followedKeywords) { favorites, keywords ->
+        favorites to keywords
+    }
+
     val state: StateFlow<HistoryUiState> = combine(
         dates,
         query,
         results,
         selectedSource,
-        favoriteKeys
-    ) { dates, text, results, source, favorites ->
+        userState
+    ) { dates, text, results, source, user ->
+        val aggregated = aggregateHistorySearchResults(results)
         HistoryUiState(
             dates = dates,
             query = text,
             selectedSource = source,
-            searchResults = if (source == null) results else results.filter { it.source == source.name },
-            favoriteKeys = favorites
+            searchResults = if (source == null) aggregated else aggregated.filter { it.source == source.name },
+            favoriteKeys = user.first,
+            followedKeywords = user.second
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
 

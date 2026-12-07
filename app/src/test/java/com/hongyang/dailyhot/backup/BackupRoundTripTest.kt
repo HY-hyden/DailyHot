@@ -21,7 +21,7 @@ class BackupRoundTripTest {
             hotItems = listOf(HotItemEntity(1, "2026-12-07", "WEIBO", 1, "测试新闻", "测试新闻", 10, "https://example.com", 2, false, "")),
             sourceStatuses = listOf(SourceStatusEntity("2026-12-07", "WEIBO", "SUCCESS", null, 2, 1)),
             favorites = listOf(FavoriteEntity(1, "WEIBO", "测试新闻", "测试新闻", "https://example.com", "备注", 3, "2026-12-07", "2026-12-07", 10, 1, null)),
-            notes = listOf(NewsNoteEntity(1, "WEIBO", "测试新闻", "测试新闻", "https://example.com", "我的感想", 7, 8, "2026-12-07", 10, 1)),
+            notes = listOf(NewsNoteEntity(1, "WEIBO", "测试新闻", "测试新闻", "https://example.com", "我的感想", "经济|政策", 7, 8, "2026-12-07", 10, 1)),
             conversations = listOf(AiConversationEntity("c1", "测试会话", "TODAY", "2026-12-07", 4, 5)),
             messages = listOf(AiMessageEntity(1, "c1", "user", "问题", 6)),
             settings = AiSettings("https://api.example.com/v1/", "test-model", 0.3, 1200)

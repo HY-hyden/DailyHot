@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hongyang.dailyhot.backup.BackupRepository
 import com.hongyang.dailyhot.backup.ImportResult
+import com.hongyang.dailyhot.data.settings.FollowKeywordRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,16 +13,43 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
+    val keywords: List<String> = emptyList(),
+    val newKeyword: String = "",
     val backupPassword: String = "",
     val backupMessage: String? = null
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val backupRepository: BackupRepository
+    private val backupRepository: BackupRepository,
+    private val followKeywordRepository: FollowKeywordRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state
+
+    init {
+        viewModelScope.launch {
+            followKeywordRepository.keywords.collect { keywords ->
+                _state.value = _state.value.copy(keywords = keywords)
+            }
+        }
+    }
+
+    fun updateNewKeyword(value: String) {
+        _state.value = _state.value.copy(newKeyword = value)
+    }
+
+    fun addKeyword() {
+        val keyword = _state.value.newKeyword
+        viewModelScope.launch {
+            followKeywordRepository.add(keyword)
+            _state.value = _state.value.copy(newKeyword = "")
+        }
+    }
+
+    fun removeKeyword(keyword: String) {
+        viewModelScope.launch { followKeywordRepository.remove(keyword) }
+    }
 
     fun updateBackupPassword(value: String) {
         _state.value = _state.value.copy(backupPassword = value)

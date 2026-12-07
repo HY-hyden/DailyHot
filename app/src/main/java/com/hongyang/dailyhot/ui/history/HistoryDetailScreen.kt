@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.domain.util.matchesFollowedTitle
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import com.hongyang.dailyhot.ui.notes.NewsNoteDialog
@@ -48,6 +50,8 @@ fun HistoryDetailScreen(
 ) {
     val items by viewModel.filteredItems.collectAsStateWithLifecycle()
     val favoriteKeys by viewModel.favoriteKeys.collectAsStateWithLifecycle()
+    val followedKeywords by viewModel.followedKeywords.collectAsStateWithLifecycle()
+    val onlyFollowed by viewModel.onlyFollowedState.collectAsStateWithLifecycle()
     val notesViewModel: NotesViewModel = hiltViewModel()
     val notesState by notesViewModel.state.collectAsStateWithLifecycle()
     val notesByKey = remember(notesState.allNotes) {
@@ -98,6 +102,19 @@ fun HistoryDetailScreen(
                 viewModel.selectSource(it)
             }
         )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilterChip(
+                selected = onlyFollowed,
+                onClick = viewModel::toggleOnlyFollowed,
+                enabled = followedKeywords.isNotEmpty(),
+                label = { Text("只看关注") }
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -130,6 +147,7 @@ fun HistoryDetailScreen(
                         onFavorite = favorite,
                         onThought = thought,
                         hasThought = notesByKey.containsKey(key),
+                        isFollowed = matchesFollowedTitle(item.title, followedKeywords),
                         onAskDoubao = doubao,
                         displayRank = if (selectedSource == null) index + 1 else item.rank,
                         showSource = selectedSource == null
@@ -146,7 +164,7 @@ fun HistoryDetailScreen(
             sourceName = HotSource.fromStorage(item.source).displayName,
             initialContent = existing?.content.orEmpty(),
             onDismiss = { thoughtItem = null },
-            onSave = { content ->
+            onSave = { content, _ ->
                 notesViewModel.saveThought(item, content)
                 thoughtItem = null
             },

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -47,10 +48,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.domain.util.matchesFollowedTitle
 import com.hongyang.dailyhot.ui.notes.NewsNoteDialog
 import com.hongyang.dailyhot.ui.notes.NotesViewModel
 import com.hongyang.dailyhot.ui.reader.AskDoubaoDialog
 import com.hongyang.dailyhot.ui.reader.DoubaoLauncher
+import com.hongyang.dailyhot.ui.components.CrossPlatformHotspotCard
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import java.time.Instant
@@ -86,8 +89,28 @@ fun TodayScreen(
         SourceFilterRow(
             selected = state.selectedSource,
             onSelected = viewModel::selectSource,
-            modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
+            modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)
         )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilterChip(
+                selected = state.onlyFollowed,
+                onClick = viewModel::toggleOnlyFollowed,
+                enabled = state.followedKeywords.isNotEmpty(),
+                label = { Text("只看关注 ${state.followedCount}") }
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            FilterChip(
+                selected = state.showCrossPlatform,
+                onClick = viewModel::toggleCrossPlatform,
+                enabled = state.crossPlatformHotspots.isNotEmpty(),
+                label = { Text("跨平台聚合 ${state.crossPlatformHotspots.size}") }
+            )
+        }
         DividerLine()
         if (state.displayItems.isEmpty() && !state.isRefreshing) {
             Column(
@@ -107,30 +130,54 @@ fun TodayScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                item {
-                    FeedHeading(
-                        count = state.displayItems.size,
-                        source = state.selectedSource,
-                        updatedAt = state.lastUpdatedAt
-                    )
-                }
-                itemsIndexed(state.displayItems, key = { _, item -> item.id }, contentType = { _, _ -> "hot-item" }) { index, item ->
-                    val openArticle = remember(item.id) { { onOpenArticle(item.url, item.title) } }
-                    val toggleFavorite = remember(item.id) { { viewModel.toggleFavorite(item) } }
-                    val editThought = remember(item.id) { { thoughtItem = item } }
-                    val askDoubao = remember(item.id) { { doubaoItem = item } }
-                    HotItemCard(
-                        item = item,
-                        onOpen = openArticle,
-                        isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
-                        onFavorite = toggleFavorite,
-                        onThought = editThought,
-                        hasThought = notesByKey.containsKey(item.source to item.normalizedTitle),
-                        onAskDoubao = askDoubao,
-                        displayRank = if (state.selectedSource == null) index + 1 else item.rank,
-                        showSource = state.selectedSource == null,
-                        normalizedScore = if (state.selectedSource == null) state.normalizedScores[item.id] else null
-                    )
+                if (state.showCrossPlatform) {
+                    item {
+                        FeedHeading(
+                            count = state.crossPlatformHotspots.size,
+                            source = null,
+                            updatedAt = state.lastUpdatedAt,
+                            customTitle = "跨平台热点"
+                        )
+                    }
+                    itemsIndexed(
+                        state.crossPlatformHotspots,
+                        key = { _, hotspot -> hotspot.title },
+                        contentType = { _, _ -> "cross-platform-hotspot" }
+                    ) { _, hotspot ->
+                        CrossPlatformHotspotCard(
+                            hotspot = hotspot,
+                            onOpen = {
+                                hotspot.items.firstOrNull()?.let { onOpenArticle(it.url, it.title) }
+                            }
+                        )
+                    }
+                } else {
+                    item {
+                        FeedHeading(
+                            count = state.displayItems.size,
+                            source = state.selectedSource,
+                            updatedAt = state.lastUpdatedAt
+                        )
+                    }
+                    itemsIndexed(state.displayItems, key = { _, item -> item.id }, contentType = { _, _ -> "hot-item" }) { index, item ->
+                        val openArticle = remember(item.id) { { onOpenArticle(item.url, item.title) } }
+                        val toggleFavorite = remember(item.id) { { viewModel.toggleFavorite(item) } }
+                        val editThought = remember(item.id) { { thoughtItem = item } }
+                        val askDoubao = remember(item.id) { { doubaoItem = item } }
+                        HotItemCard(
+                            item = item,
+                            onOpen = openArticle,
+                            isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
+                            onFavorite = toggleFavorite,
+                            onThought = editThought,
+                            hasThought = notesByKey.containsKey(item.source to item.normalizedTitle),
+                            isFollowed = matchesFollowedTitle(item.title, state.followedKeywords),
+                            onAskDoubao = askDoubao,
+                            displayRank = if (state.selectedSource == null) index + 1 else item.rank,
+                            showSource = state.selectedSource == null,
+                            normalizedScore = if (state.selectedSource == null) state.normalizedScores[item.id] else null
+                        )
+                    }
                 }
             }
         }
@@ -142,7 +189,7 @@ fun TodayScreen(
             sourceName = HotSource.fromStorage(item.source).displayName,
             initialContent = existing?.content.orEmpty(),
             onDismiss = { thoughtItem = null },
-            onSave = { content ->
+            onSave = { content, _ ->
                 notesViewModel.saveThought(item, content)
                 thoughtItem = null
             },
@@ -275,7 +322,7 @@ private fun SourceStatusStrip(statuses: List<SourceStatusEntity>) {
 }
 
 @Composable
-private fun FeedHeading(count: Int, source: HotSource?, updatedAt: Long?) {
+private fun FeedHeading(count: Int, source: HotSource?, updatedAt: Long?, customTitle: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -284,7 +331,7 @@ private fun FeedHeading(count: Int, source: HotSource?, updatedAt: Long?) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = source?.displayName ?: "热榜流",
+                text = customTitle ?: source?.displayName ?: "热榜流",
                 style = MaterialTheme.typography.titleLarge
             )
             Text(

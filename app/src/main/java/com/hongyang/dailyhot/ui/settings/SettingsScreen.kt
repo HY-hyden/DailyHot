@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +45,42 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text("关注关键词", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "热榜标题包含这些词时会标记为“关注”，也可以只查看关注内容。",
+                style = MaterialTheme.typography.bodySmall
+            )
+            NativeTextField(
+                value = state.newKeyword,
+                onValueChange = viewModel::updateNewKeyword,
+                label = "添加关键词"
+            )
+            Button(
+                onClick = viewModel::addKeyword,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = state.newKeyword.isNotBlank()
+            ) {
+                Text("添加关注词")
+            }
+            state.keywords.forEach { keyword ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text(keyword, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = { viewModel.removeKeyword(keyword) }) {
+                        Text("删除")
+                    }
+                }
+            }
+            if (state.keywords.isEmpty()) {
+                Text(
+                    "还没有关注词。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Text("本地备份与迁移", style = MaterialTheme.typography.titleLarge)
             Text(
                 "备份包含历史榜单、收藏、感想和笔记，不包含任何 API Key。",

@@ -32,6 +32,7 @@ class NewsNoteRepositoryImpl @Inject constructor(
                 title = item.title,
                 url = item.url,
                 content = trimmed,
+                tags = existing?.tags.orEmpty(),
                 createdAt = existing?.createdAt ?: now,
                 updatedAt = now,
                 lastListedDate = item.date,
@@ -41,12 +42,18 @@ class NewsNoteRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun update(note: NewsNoteEntity, content: String) {
+    override suspend fun update(note: NewsNoteEntity, content: String, tags: List<String>) {
         val trimmed = content.trim()
         if (trimmed.isEmpty()) {
             dao.delete(note)
         } else {
-            dao.upsert(note.copy(content = trimmed, updatedAt = System.currentTimeMillis()))
+            dao.upsert(
+                note.copy(
+                    content = trimmed,
+                    tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("|"),
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
         }
     }
 

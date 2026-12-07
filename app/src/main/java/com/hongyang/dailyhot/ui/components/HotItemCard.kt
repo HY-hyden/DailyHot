@@ -49,6 +49,7 @@ fun HotItemCard(
     onFavorite: (() -> Unit)? = null,
     onThought: (() -> Unit)? = null,
     hasThought: Boolean = false,
+    isFollowed: Boolean = false,
     onAskDoubao: (() -> Unit)? = null,
     displayRank: Int = item.rank,
     showSource: Boolean = true,
@@ -101,6 +102,18 @@ fun HotItemCard(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        if (isFollowed) {
+                            Text(
+                                text = "关注",
+                                modifier = Modifier
+                                    .padding(start = 6.dp)
+                                    .clip(RoundedCornerShape(5.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f))
+                                    .padding(horizontal = 5.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     if (normalizedScore != null) {
