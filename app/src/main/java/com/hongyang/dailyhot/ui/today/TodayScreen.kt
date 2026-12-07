@@ -47,8 +47,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
-import com.hongyang.dailyhot.ui.ai.NewsAiDialog
-import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
+import com.hongyang.dailyhot.ui.notes.NewsNoteDialog
+import com.hongyang.dailyhot.ui.notes.NotesViewModel
 import com.hongyang.dailyhot.ui.reader.AskDoubaoDialog
 import com.hongyang.dailyhot.ui.reader.DoubaoLauncher
 import com.hongyang.dailyhot.ui.components.HotItemCard
@@ -63,9 +63,12 @@ fun TodayScreen(
     viewModel: TodayViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val aiViewModel: NewsAiViewModel = hiltViewModel()
+    val notesViewModel: NotesViewModel = hiltViewModel()
+    val notesState by notesViewModel.state.collectAsStateWithLifecycle()
+    val notesByKey = notesState.allNotes.associateBy { it.source to it.normalizedTitle }
     val context = LocalContext.current
     var doubaoItem by remember { mutableStateOf<HotItemEntity?>(null) }
+    var thoughtItem by remember { mutableStateOf<HotItemEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -115,7 +118,8 @@ fun TodayScreen(
                         onOpen = { onOpenArticle(item.url, item.title) },
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
-                        onSummarize = { aiViewModel.summarize(item) },
+                        onThought = { thoughtItem = item },
+                        hasThought = notesByKey.containsKey(item.source to item.normalizedTitle),
                         onAskDoubao = { doubaoItem = item },
                         displayRank = if (state.selectedSource == null) index + 1 else item.rank,
                         showSource = state.selectedSource == null,
@@ -125,7 +129,25 @@ fun TodayScreen(
             }
         }
     }
-    NewsAiDialog(aiViewModel)
+    thoughtItem?.let { item ->
+        val existing = notesByKey[item.source to item.normalizedTitle]
+        NewsNoteDialog(
+            title = item.title,
+            sourceName = HotSource.fromStorage(item.source).displayName,
+            initialContent = existing?.content.orEmpty(),
+            onDismiss = { thoughtItem = null },
+            onSave = { content ->
+                notesViewModel.saveThought(item, content)
+                thoughtItem = null
+            },
+            onDelete = existing?.let {
+                {
+                    notesViewModel.remove(it)
+                    thoughtItem = null
+                }
+            }
+        )
+    }
     doubaoItem?.let { item ->
         AskDoubaoDialog(
             item = item,

@@ -44,59 +44,9 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("AI 模型配置（用于单条新闻摘要）", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "支持 OpenAI-compatible 接口。API Key 只会保存在本机安全存储中。",
-                style = MaterialTheme.typography.bodySmall
-            )
-            NativeTextField(
-                value = state.baseUrl,
-                onValueChange = viewModel::updateBaseUrl,
-                label = "Base URL"
-            )
-            NativeTextField(
-                value = state.apiKey,
-                onValueChange = viewModel::updateApiKey,
-                label = "API Key",
-                password = true
-            )
-            NativeTextField(
-                value = state.model,
-                onValueChange = viewModel::updateModel,
-                label = "模型名称"
-            )
-            NativeTextField(
-                value = state.temperature,
-                onValueChange = viewModel::updateTemperature,
-                label = "Temperature（0–2）",
-                numeric = true
-            )
-            NativeTextField(
-                value = state.maxTokens,
-                onValueChange = viewModel::updateMaxTokens,
-                label = "最大输出 Token",
-                numeric = true
-            )
-            Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
-                Text("保存设置")
-            }
-            OutlinedButton(
-                onClick = viewModel::testConnection,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isTesting
-            ) {
-                Text(if (state.isTesting) "正在测试…" else "测试连接")
-            }
-            state.message?.let { message ->
-                Text(
-                    message,
-                    color = if (message.contains("成功")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                )
-            }
-
             Text("本地备份与迁移", style = MaterialTheme.typography.titleLarge)
             Text(
-                "备份包含历史榜单、收藏和备注，不包含 API Key。换手机后重新填写 API Key 即可。",
+                "备份包含历史榜单、收藏、感想和笔记，不包含任何 API Key。",
                 style = MaterialTheme.typography.bodySmall
             )
             NativeTextField(
@@ -121,7 +71,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 Text(message, color = MaterialTheme.colorScheme.primary)
             }
             Text(
-                "单条摘要会把新闻内容发送给模型服务商；点击“问豆包”时，新闻内容会交给豆包处理。应用不会上传收藏和备注到自建服务器。",
+                "所有热榜、收藏和感想均保存在本机，不会上传到自建服务器。",
                 style = MaterialTheme.typography.bodySmall
             )
         }

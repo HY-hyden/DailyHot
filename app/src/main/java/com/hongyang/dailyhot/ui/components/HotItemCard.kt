@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarBorder
@@ -46,7 +46,8 @@ fun HotItemCard(
     modifier: Modifier = Modifier,
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
-    onSummarize: (() -> Unit)? = null,
+    onThought: (() -> Unit)? = null,
+    hasThought: Boolean = false,
     onAskDoubao: (() -> Unit)? = null,
     displayRank: Int = item.rank,
     showSource: Boolean = true,
@@ -135,11 +136,20 @@ fun HotItemCard(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (onSummarize != null) {
-                        TextButton(onClick = onSummarize) {
-                            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(15.dp))
+                    if (onThought != null) {
+                        TextButton(onClick = onThought) {
+                            Icon(
+                                Icons.Outlined.EditNote,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp),
+                                tint = if (hasThought) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("摘要", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                if (hasThought) "已记" else "感想",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (hasThought) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                     if (onAskDoubao != null) {

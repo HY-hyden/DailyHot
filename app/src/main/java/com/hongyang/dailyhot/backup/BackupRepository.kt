@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 sealed interface ImportResult {
-    data class Success(val importedFavorites: Int, val importedSnapshots: Int) : ImportResult
+    data class Success(val importedFavorites: Int, val importedSnapshots: Int, val importedNotes: Int) : ImportResult
     data class Failure(val message: String, val preservedExistingData: Boolean = true) : ImportResult
 }
 
@@ -30,6 +30,7 @@ class BackupRepository @Inject constructor(
                 hotItems = database.hotlistDao().allItems(),
                 sourceStatuses = database.hotlistDao().allStatuses(),
                 favorites = database.favoriteDao().allNow(),
+                notes = database.newsNoteDao().allNow(),
                 conversations = database.aiDao().allConversationsNow(),
                 messages = database.aiDao().allMessagesNow(),
                 settings = settingsRepository.settings.first()
@@ -51,11 +52,12 @@ class BackupRepository @Inject constructor(
                 database.hotlistDao().insertStatuses(payload.sourceStatuses)
                 database.hotlistDao().upsertItems(payload.hotItems)
                 database.favoriteDao().insertAll(payload.favorites)
+                database.newsNoteDao().insertAll(payload.notes)
                 database.aiDao().insertConversations(payload.conversations)
                 database.aiDao().insertMessages(payload.messages)
             }
             settingsRepository.save(payload.settings)
-            ImportResult.Success(payload.favorites.size, payload.snapshots.size)
+            ImportResult.Success(payload.favorites.size, payload.snapshots.size, payload.notes.size)
         }.getOrElse {
             ImportResult.Failure(it.message ?: "导入失败")
         }

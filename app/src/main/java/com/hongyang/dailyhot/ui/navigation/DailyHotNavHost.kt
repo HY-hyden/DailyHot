@@ -25,6 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.hongyang.dailyhot.ui.favorites.FavoritesScreen
 import com.hongyang.dailyhot.ui.history.HistoryScreen
+import com.hongyang.dailyhot.ui.notes.NotesScreen
 import com.hongyang.dailyhot.ui.reader.ArticleReaderScreen
 import com.hongyang.dailyhot.ui.reader.ExternalVideoLauncher
 import com.hongyang.dailyhot.ui.settings.SettingsScreen
@@ -90,6 +91,7 @@ fun DailyHotNavHost() {
             composable(AppDestination.TODAY.route) { TodayScreen(onOpenArticle = openArticle) }
             composable(AppDestination.HISTORY.route) { HistoryScreen(onOpenArticle = openArticle) }
             composable(AppDestination.FAVORITES.route) { FavoritesScreen(onOpenArticle = openArticle) }
+            composable(AppDestination.NOTES.route) { NotesScreen(onOpenArticle = openArticle) }
             composable(AppDestination.SETTINGS.route) { SettingsScreen() }
             composable(
                 route = READER_PATTERN,
