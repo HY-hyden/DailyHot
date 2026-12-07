@@ -7,7 +7,6 @@ import com.hongyang.dailyhot.backup.BackupRepository
 import com.hongyang.dailyhot.backup.ImportResult
 import com.hongyang.dailyhot.data.remote.AiSettings
 import com.hongyang.dailyhot.data.remote.OpenAiCompatibleClient
-import com.hongyang.dailyhot.data.search.TavilySearchClient
 import com.hongyang.dailyhot.data.security.SecretStore
 import com.hongyang.dailyhot.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,9 +24,6 @@ data class SettingsUiState(
     val maxTokens: String = "1200",
     val isTesting: Boolean = false,
     val message: String? = null,
-    val searchApiKey: String = "",
-    val isTestingSearch: Boolean = false,
-    val searchMessage: String? = null,
     val backupPassword: String = "",
     val backupMessage: String? = null
 )
@@ -37,7 +33,6 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val secretStore: SecretStore,
     private val client: OpenAiCompatibleClient,
-    private val tavilySearchClient: TavilySearchClient,
     private val backupRepository: BackupRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(SettingsUiState())
@@ -51,8 +46,7 @@ class SettingsViewModel @Inject constructor(
                 apiKey = secretStore.readApiKey().orEmpty(),
                 model = settings.model,
                 temperature = settings.temperature.toString(),
-                maxTokens = settings.maxTokens.toString(),
-                searchApiKey = secretStore.readSearchApiKey().orEmpty()
+                maxTokens = settings.maxTokens.toString()
             )
         }
     }
@@ -62,7 +56,6 @@ class SettingsViewModel @Inject constructor(
     fun updateModel(value: String) = _state.updateField { copy(model = value) }
     fun updateTemperature(value: String) = _state.updateField { copy(temperature = value) }
     fun updateMaxTokens(value: String) = _state.updateField { copy(maxTokens = value) }
-    fun updateSearchApiKey(value: String) = _state.updateField { copy(searchApiKey = value) }
     fun updateBackupPassword(value: String) = _state.updateField { copy(backupPassword = value) }
 
     fun save() {
@@ -74,7 +67,6 @@ class SettingsViewModel @Inject constructor(
             }
             settingsRepository.save(settings)
             secretStore.saveApiKey(current.apiKey)
-            secretStore.saveSearchApiKey(current.searchApiKey)
             _state.updateField { copy(message = "设置已保存") }
         }
     }
@@ -95,22 +87,6 @@ class SettingsViewModel @Inject constructor(
                     message = result.fold(
                         onSuccess = { "连接成功，模型可用" },
                         onFailure = { it.message ?: "连接失败" }
-                    )
-                )
-            }
-        }
-    }
-    fun testSearchConnection() {
-        val key = _state.value.searchApiKey
-        viewModelScope.launch {
-            _state.updateField { copy(isTestingSearch = true, searchMessage = "正在测试搜索…") }
-            val result = tavilySearchClient.testConnection(key)
-            _state.updateField {
-                copy(
-                    isTestingSearch = false,
-                    searchMessage = result.fold(
-                        onSuccess = { "搜索连接成功" },
-                        onFailure = { it.message ?: "搜索连接失败" }
                     )
                 )
             }

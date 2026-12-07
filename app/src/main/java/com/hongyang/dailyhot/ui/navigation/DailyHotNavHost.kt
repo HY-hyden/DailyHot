@@ -1,6 +1,7 @@
 package com.hongyang.dailyhot.ui.navigation
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -23,10 +24,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.hongyang.dailyhot.ui.ai.AiScreen
+import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.ui.favorites.FavoritesScreen
 import com.hongyang.dailyhot.ui.history.HistoryScreen
 import com.hongyang.dailyhot.ui.reader.ArticleReaderScreen
+import com.hongyang.dailyhot.ui.reader.DoubaoLauncher
 import com.hongyang.dailyhot.ui.reader.ExternalVideoLauncher
 import com.hongyang.dailyhot.ui.settings.SettingsScreen
 import com.hongyang.dailyhot.ui.today.TodayScreen
@@ -43,6 +45,11 @@ fun DailyHotNavHost() {
     val openArticle: (String, String?) -> Unit = { url, title ->
         if (!ExternalVideoLauncher.open(context, url, title)) {
             navController.navigate("$READER_ROUTE/${Uri.encode(url)}")
+        }
+    }
+    val askDoubao: (HotItemEntity) -> Unit = { item ->
+        if (!DoubaoLauncher.open(context, item)) {
+            Toast.makeText(context, "未打开豆包，新闻内容已复制", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -88,10 +95,9 @@ fun DailyHotNavHost() {
             startDestination = AppDestination.TODAY.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(AppDestination.TODAY.route) { TodayScreen(onOpenArticle = openArticle) }
-            composable(AppDestination.HISTORY.route) { HistoryScreen(onOpenArticle = openArticle) }
+            composable(AppDestination.TODAY.route) { TodayScreen(onOpenArticle = openArticle, onAskDoubao = askDoubao) }
+            composable(AppDestination.HISTORY.route) { HistoryScreen(onOpenArticle = openArticle, onAskDoubao = askDoubao) }
             composable(AppDestination.FAVORITES.route) { FavoritesScreen(onOpenArticle = openArticle) }
-            composable(AppDestination.AI.route) { AiScreen() }
             composable(AppDestination.SETTINGS.route) { SettingsScreen() }
             composable(
                 route = READER_PATTERN,

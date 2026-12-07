@@ -26,11 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.domain.model.HotSource
 import com.hongyang.dailyhot.ui.ai.NewsAiDialog
 import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
@@ -40,13 +40,13 @@ import com.hongyang.dailyhot.ui.components.SourceFilterRow
 @Composable
 fun HistoryScreen(
     onOpenArticle: (String, String?) -> Unit,
+    onAskDoubao: (HotItemEntity) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val dates by viewModel.dates.collectAsStateWithLifecycle()
     val selectedDate by viewModel.selectedDate.collectAsStateWithLifecycle()
     val items by viewModel.filteredItems.collectAsStateWithLifecycle()
     val favoriteKeys by viewModel.favoriteKeys.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
     val aiViewModel: NewsAiViewModel = hiltViewModel()
     var selectedSource by remember { mutableStateOf<HotSource?>(null) }
 
@@ -160,7 +160,7 @@ fun HistoryScreen(
                         isFavorite = favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
-                        onAskAi = { aiViewModel.openAsk(item) },
+                        onAskDoubao = { onAskDoubao(item) },
                         displayRank = if (selectedSource == null) index + 1 else item.rank,
                         showSource = selectedSource == null
                     )

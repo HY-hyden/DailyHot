@@ -1,7 +1,6 @@
 package com.hongyang.dailyhot.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
@@ -16,6 +15,5 @@ enum class AppDestination(
     TODAY("today", "今日", Icons.Outlined.Today),
     HISTORY("history", "历史", Icons.Outlined.History),
     FAVORITES("favorites", "收藏", Icons.Outlined.Star),
-    AI("ai", "AI", Icons.Outlined.Chat),
     SETTINGS("settings", "设置", Icons.Outlined.Settings)
 }

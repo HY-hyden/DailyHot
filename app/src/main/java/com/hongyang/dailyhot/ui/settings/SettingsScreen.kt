@@ -44,7 +44,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("AI 模型配置", style = MaterialTheme.typography.titleLarge)
+            Text("AI 模型配置（用于单条新闻摘要）", style = MaterialTheme.typography.titleLarge)
             Text(
                 "支持 OpenAI-compatible 接口。API Key 只会保存在本机安全存储中。",
                 style = MaterialTheme.typography.bodySmall
@@ -94,34 +94,9 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 )
             }
 
-            Text("全网搜索配置", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "使用 Tavily 搜索全网资料。搜索 Key 与 AI 模型 Key 分开保存。",
-                style = MaterialTheme.typography.bodySmall
-            )
-            NativeTextField(
-                value = state.searchApiKey,
-                onValueChange = viewModel::updateSearchApiKey,
-                label = "Tavily Search API Key",
-                password = true
-            )
-            OutlinedButton(
-                onClick = viewModel::testSearchConnection,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isTestingSearch
-            ) {
-                Text(if (state.isTestingSearch) "正在测试搜索…" else "测试搜索连接")
-            }
-            state.searchMessage?.let { message ->
-                Text(
-                    message,
-                    color = if (message.contains("成功")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                )
-            }
-
             Text("本地备份与迁移", style = MaterialTheme.typography.titleLarge)
             Text(
-                "备份包含历史榜单、收藏、备注和 AI 会话，不包含 API Key。换手机后重新填写 API Key 即可。",
+                "备份包含历史榜单、收藏和备注，不包含 API Key。换手机后重新填写 API Key 即可。",
                 style = MaterialTheme.typography.bodySmall
             )
             NativeTextField(
@@ -146,7 +121,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 Text(message, color = MaterialTheme.colorScheme.primary)
             }
             Text(
-                "模型请求会把你选中的榜单内容发送给对应服务商；应用不会上传收藏和备注到自建服务器。",
+                "单条摘要会把新闻内容发送给模型服务商；点击“问豆包”时，新闻内容会交给豆包处理。应用不会上传收藏和备注到自建服务器。",
                 style = MaterialTheme.typography.bodySmall
             )
         }

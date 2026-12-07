@@ -47,7 +47,7 @@ fun HotItemCard(
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     onSummarize: (() -> Unit)? = null,
-    onAskAi: (() -> Unit)? = null,
+    onAskDoubao: (() -> Unit)? = null,
     displayRank: Int = item.rank,
     showSource: Boolean = true,
     normalizedScore: Int? = null
@@ -142,11 +142,11 @@ fun HotItemCard(
                             Text("摘要", style = MaterialTheme.typography.labelMedium)
                         }
                     }
-                    if (onAskAi != null) {
-                        TextButton(onClick = onAskAi) {
+                    if (onAskDoubao != null) {
+                        TextButton(onClick = onAskDoubao) {
                             Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("提问", style = MaterialTheme.typography.labelMedium)
+                            Text("问豆包", style = MaterialTheme.typography.labelMedium)
                         }
                     }
                     IconButton(onClick = { onFavorite?.invoke() }, enabled = onFavorite != null) {

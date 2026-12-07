@@ -35,11 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
 import com.hongyang.dailyhot.ui.ai.NewsAiDialog
@@ -53,6 +53,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun TodayScreen(
     onOpenArticle: (String, String?) -> Unit,
+    onAskDoubao: (HotItemEntity) -> Unit,
     viewModel: TodayViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -107,7 +108,7 @@ fun TodayScreen(
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
-                        onAskAi = { aiViewModel.openAsk(item) },
+                        onAskDoubao = { onAskDoubao(item) },
                         displayRank = if (state.selectedSource == null) index + 1 else item.rank,
                         showSource = state.selectedSource == null,
                         normalizedScore = if (state.selectedSource == null) state.normalizedScores[item.id] else null

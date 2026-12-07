@@ -7,7 +7,6 @@ import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
-import android.widget.Toast
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -116,8 +115,6 @@ fun ArticleReaderScreen(
                     val mappedUrl = resolveAppLink(target)
                     if (mappedUrl != null) {
                         view?.loadUrl(mappedUrl)
-                    } else {
-                        Toast.makeText(view?.context, "该链接必须调用外部 App，已继续保持应用内页面", Toast.LENGTH_SHORT).show()
                     }
                     return true
                 }
