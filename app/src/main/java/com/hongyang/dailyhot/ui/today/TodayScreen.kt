@@ -3,14 +3,15 @@ package com.hongyang.dailyhot.ui.today
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AssistChip
@@ -33,6 +34,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.ui.ai.NewsAiDialog
+import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import java.time.Instant
@@ -44,6 +47,7 @@ import java.time.format.DateTimeFormatter
 fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
+    val aiViewModel: NewsAiViewModel = hiltViewModel()
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -99,7 +103,7 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(state.filteredItems, key = { it.id }) { item ->
@@ -107,12 +111,15 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
                         item = item,
                         onOpen = { uriHandler.openUri(item.url) },
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
-                        onFavorite = { viewModel.toggleFavorite(item) }
+                        onFavorite = { viewModel.toggleFavorite(item) },
+                        onSummarize = { aiViewModel.summarize(item) },
+                        onAskAi = { aiViewModel.openAsk(item) }
                     )
                 }
             }
         }
     }
+    NewsAiDialog(aiViewModel)
 }
 
 @Composable

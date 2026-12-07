@@ -33,7 +33,9 @@ fun HotItemCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     isFavorite: Boolean = false,
-    onFavorite: (() -> Unit)? = null
+    onFavorite: (() -> Unit)? = null,
+    onSummarize: (() -> Unit)? = null,
+    onAskAi: (() -> Unit)? = null
 ) {
     Card(
         modifier = modifier
@@ -51,10 +53,7 @@ fun HotItemCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = formatHeat(item.heat),
-                    style = MaterialTheme.typography.labelMedium
-                )
+                Text(text = formatHeat(item.heat), style = MaterialTheme.typography.labelMedium)
             }
             Text(
                 text = item.title,
@@ -69,10 +68,10 @@ fun HotItemCard(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { }, enabled = false) {
+                IconButton(onClick = { onSummarize?.invoke() }, enabled = onSummarize != null) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = "AI 摘要")
                 }
-                IconButton(onClick = { }, enabled = false) {
+                IconButton(onClick = { onAskAi?.invoke() }, enabled = onAskAi != null) {
                     Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = "向 AI 提问")
                 }
                 IconButton(onClick = { onFavorite?.invoke() }, enabled = onFavorite != null) {

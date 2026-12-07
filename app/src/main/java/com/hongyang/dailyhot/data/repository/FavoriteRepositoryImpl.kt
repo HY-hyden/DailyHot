@@ -18,6 +18,9 @@ class FavoriteRepositoryImpl @Inject constructor(
     override fun observeIsFavorite(item: HotItemEntity): Flow<Boolean> =
         dao.observeIsFavorite(item.source, normalizeTitle(item.title))
 
+    override suspend fun find(source: String, normalizedTitle: String): FavoriteEntity? =
+        dao.find(source, normalizedTitle)
+
     override suspend fun toggle(item: HotItemEntity, note: String): Boolean {
         val normalized = normalizeTitle(item.title)
         val existing = dao.find(item.source, normalized)

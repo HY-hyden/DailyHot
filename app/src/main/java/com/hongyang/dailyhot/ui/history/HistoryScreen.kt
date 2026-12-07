@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.ui.ai.NewsAiDialog
+import com.hongyang.dailyhot.ui.ai.NewsAiViewModel
 import com.hongyang.dailyhot.ui.components.HotItemCard
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 
@@ -35,7 +39,8 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val items by viewModel.filteredItems.collectAsStateWithLifecycle()
     val favoriteKeys by viewModel.favoriteKeys.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
-    var selectedSource by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<HotSource?>(null) }
+    val aiViewModel: NewsAiViewModel = hiltViewModel()
+    var selectedSource by remember { mutableStateOf<HotSource?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -82,10 +87,13 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                         item = item,
                         onOpen = { uriHandler.openUri(item.url) },
                         isFavorite = favoriteKeys.contains(item.source to item.normalizedTitle),
-                        onFavorite = { viewModel.toggleFavorite(item) }
+                        onFavorite = { viewModel.toggleFavorite(item) },
+                        onSummarize = { aiViewModel.summarize(item) },
+                        onAskAi = { aiViewModel.openAsk(item) }
                     )
                 }
             }
         }
     }
+    NewsAiDialog(aiViewModel)
 }
