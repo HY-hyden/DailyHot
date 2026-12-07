@@ -47,7 +47,9 @@ fun HotItemCard(
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     onSummarize: (() -> Unit)? = null,
-    onAskAi: (() -> Unit)? = null
+    onAskAi: (() -> Unit)? = null,
+    displayRank: Int = item.rank,
+    showSource: Boolean = true
 ) {
     val source = HotSource.fromStorage(item.source)
     val accent = sourceAccent(source)
@@ -70,10 +72,10 @@ fun HotItemCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = item.rank.toString().padStart(2, '0'),
+                    text = displayRank.toString().padStart(2, '0'),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Black,
-                    color = if (item.rank <= 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    color = if (displayRank <= 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.width(10.dp))
@@ -82,18 +84,20 @@ fun HotItemCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(accent)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = source.displayName,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (showSource) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(accent)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = source.displayName,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         text = formatHeat(item.heat),

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -97,14 +98,16 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
                         updatedAt = state.lastUpdatedAt
                     )
                 }
-                items(state.filteredItems, key = { it.id }) { item ->
+                itemsIndexed(state.filteredItems, key = { _, item -> item.id }) { index, item ->
                     HotItemCard(
                         item = item,
                         onOpen = { uriHandler.openUri(item.url) },
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
-                        onAskAi = { aiViewModel.openAsk(item) }
+                        onAskAi = { aiViewModel.openAsk(item) },
+                        displayRank = if (state.selectedSource == null) index + 1 else item.rank,
+                        showSource = state.selectedSource == null
                     )
                 }
             }

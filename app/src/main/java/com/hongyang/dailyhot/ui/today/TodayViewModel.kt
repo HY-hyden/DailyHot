@@ -31,7 +31,13 @@ data class TodayUiState(
     val favoriteKeys: Set<Pair<String, String>> = emptySet()
 ) {
     val filteredItems: List<HotItemEntity>
-        get() = selectedSource?.let { source -> items.filter { it.source == source.name } } ?: items
+        get() = selectedSource?.let { source ->
+            items.filter { it.source == source.name }.sortedBy { it.rank }
+        } ?: items.sortedWith(
+            compareByDescending<HotItemEntity> { it.heat }
+                .thenBy { HotSource.entries.indexOf(HotSource.fromStorage(it.source)) }
+                .thenBy { it.rank }
+        )
 
     val lastUpdatedAt: Long?
         get() = statuses.maxOfOrNull { it.fetchedAt } ?: items.maxOfOrNull { it.fetchedAt }

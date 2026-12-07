@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -149,14 +150,16 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                         )
                     }
                 }
-                items(items, key = { it.id }) { item ->
+                itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
                     HotItemCard(
                         item = item,
                         onOpen = { uriHandler.openUri(item.url) },
                         isFavorite = favoriteKeys.contains(item.source to item.normalizedTitle),
                         onFavorite = { viewModel.toggleFavorite(item) },
                         onSummarize = { aiViewModel.summarize(item) },
-                        onAskAi = { aiViewModel.openAsk(item) }
+                        onAskAi = { aiViewModel.openAsk(item) },
+                        displayRank = if (selectedSource == null) index + 1 else item.rank,
+                        showSource = selectedSource == null
                     )
                 }
             }
