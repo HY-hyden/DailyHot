@@ -95,11 +95,11 @@ fun FavoritesScreen(
             )
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(state.favorites, key = { it.id }) { favorite ->
+                items(state.favorites, key = { it.id }, contentType = { "favorite" }) { favorite ->
                     FavoriteCard(favorite = favorite, onClick = { selected = favorite })
                 }
             }

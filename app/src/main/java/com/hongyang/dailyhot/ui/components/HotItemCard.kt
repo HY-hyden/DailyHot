@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,8 +54,9 @@ fun HotItemCard(
     showSource: Boolean = true,
     normalizedScore: Int? = null
 ) {
-    val source = HotSource.fromStorage(item.source)
-    val accent = sourceAccent(source)
+    val source = remember(item.source) { HotSource.fromStorage(item.source) }
+    val accent = remember(source) { sourceAccent(source) }
+    val heatLabel = remember(item.heat) { formatHeat(item.heat) }
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -114,7 +116,7 @@ fun HotItemCard(
                         Spacer(modifier = Modifier.width(5.dp))
                     }
                     Text(
-                        text = formatHeat(item.heat),
+                        text = heatLabel,
                         modifier = Modifier
                             .clip(RoundedCornerShape(7.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant)

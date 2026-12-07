@@ -65,7 +65,9 @@ fun TodayScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notesViewModel: NotesViewModel = hiltViewModel()
     val notesState by notesViewModel.state.collectAsStateWithLifecycle()
-    val notesByKey = notesState.allNotes.associateBy { it.source to it.normalizedTitle }
+    val notesByKey = remember(notesState.allNotes) {
+        notesState.allNotes.associateBy { it.source to it.normalizedTitle }
+    }
     val context = LocalContext.current
     var doubaoItem by remember { mutableStateOf<HotItemEntity?>(null) }
     var thoughtItem by remember { mutableStateOf<HotItemEntity?>(null) }
@@ -101,7 +103,7 @@ fun TodayScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -112,15 +114,19 @@ fun TodayScreen(
                         updatedAt = state.lastUpdatedAt
                     )
                 }
-                itemsIndexed(state.displayItems, key = { _, item -> item.id }) { index, item ->
+                itemsIndexed(state.displayItems, key = { _, item -> item.id }, contentType = { _, _ -> "hot-item" }) { index, item ->
+                    val openArticle = remember(item.id) { { onOpenArticle(item.url, item.title) } }
+                    val toggleFavorite = remember(item.id) { { viewModel.toggleFavorite(item) } }
+                    val editThought = remember(item.id) { { thoughtItem = item } }
+                    val askDoubao = remember(item.id) { { doubaoItem = item } }
                     HotItemCard(
                         item = item,
-                        onOpen = { onOpenArticle(item.url, item.title) },
+                        onOpen = openArticle,
                         isFavorite = state.favoriteKeys.contains(item.source to item.normalizedTitle),
-                        onFavorite = { viewModel.toggleFavorite(item) },
-                        onThought = { thoughtItem = item },
+                        onFavorite = toggleFavorite,
+                        onThought = editThought,
                         hasThought = notesByKey.containsKey(item.source to item.normalizedTitle),
-                        onAskDoubao = { doubaoItem = item },
+                        onAskDoubao = askDoubao,
                         displayRank = if (state.selectedSource == null) index + 1 else item.rank,
                         showSource = state.selectedSource == null,
                         normalizedScore = if (state.selectedSource == null) state.normalizedScores[item.id] else null
@@ -221,6 +227,9 @@ private fun TodayMasthead(date: String, isRefreshing: Boolean, onRefresh: () -> 
 @Composable
 private fun SourceStatusStrip(statuses: List<SourceStatusEntity>) {
     if (statuses.isEmpty()) return
+    val sortedStatuses = remember(statuses) {
+        statuses.sortedBy { HotSource.entries.indexOf(HotSource.fromStorage(it.source)) }
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,7 +237,7 @@ private fun SourceStatusStrip(statuses: List<SourceStatusEntity>) {
             .padding(horizontal = 20.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        statuses.sortedBy { HotSource.entries.indexOf(HotSource.fromStorage(it.source)) }.forEach { status ->
+        sortedStatuses.forEach { status ->
             val source = HotSource.fromStorage(status.source)
             val ok = status.status != "FAILED"
             Surface(
