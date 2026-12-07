@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.hongyang.dailyhot.data.local.entity.FavoriteEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.ui.components.NativeTextField
 
 @Composable
 fun FavoriteDetailDialog(
@@ -47,11 +48,12 @@ fun FavoriteDetailDialog(
                         "首次上榜 ${favorite.firstListedDate} · 最近 ${favorite.latestListedDate}",
                     style = MaterialTheme.typography.labelMedium
                 )
-                OutlinedTextField(
+                NativeTextField(
                     value = note,
                     onValueChange = { note = it },
+                    label = "个人备注",
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("个人备注") },
+                    singleLine = false,
                     minLines = 3
                 )
                 Row(

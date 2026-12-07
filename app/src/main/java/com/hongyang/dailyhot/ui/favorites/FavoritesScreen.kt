@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.FavoriteEntity
 import com.hongyang.dailyhot.domain.model.HotSource
+import com.hongyang.dailyhot.ui.components.NativeTextField
 import com.hongyang.dailyhot.ui.components.SourceFilterRow
 import com.hongyang.dailyhot.ui.components.formatHeat
 
@@ -78,15 +79,11 @@ fun FavoritesScreen(
                     .background(MaterialTheme.colorScheme.primary)
             )
         }
-        OutlinedTextField(
+        NativeTextField(
             value = state.query,
             onValueChange = viewModel::setQuery,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            label = { Text("搜索标题或备注") },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp)
+            label = "搜索标题或备注",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
         )
         SourceFilterRow(selected = state.selectedSource, onSelected = viewModel::selectSource)
         if (state.favorites.isEmpty()) {

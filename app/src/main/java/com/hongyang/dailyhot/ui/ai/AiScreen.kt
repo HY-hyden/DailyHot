@@ -33,6 +33,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongyang.dailyhot.data.local.entity.AiMessageEntity
 import com.hongyang.dailyhot.domain.model.AiContextType
+import com.hongyang.dailyhot.ui.components.NativeTextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,12 +134,13 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
                 .padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
+            NativeTextField(
                 value = state.question,
                 onValueChange = viewModel::updateQuestion,
+                label = "基于当前榜单提问",
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("基于当前榜单提问") },
-                maxLines = 4
+                singleLine = false,
+                minLines = 2
             )
             IconButton(onClick = viewModel::send, enabled = !state.isSending) {
                 Icon(Icons.Outlined.Send, contentDescription = "发送")

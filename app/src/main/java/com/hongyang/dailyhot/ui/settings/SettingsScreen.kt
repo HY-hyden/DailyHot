@@ -13,16 +13,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hongyang.dailyhot.ui.components.NativeTextField
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,43 +49,33 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 "支持 OpenAI-compatible 接口。API Key 只会保存在本机安全存储中。",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedTextField(
+            NativeTextField(
                 value = state.baseUrl,
                 onValueChange = viewModel::updateBaseUrl,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Base URL") },
-                placeholder = { Text("例如 https://api.openai.com/v1/") },
-                singleLine = true
+                label = "Base URL"
             )
-            OutlinedTextField(
+            NativeTextField(
                 value = state.apiKey,
                 onValueChange = viewModel::updateApiKey,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("API Key") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation()
+                label = "API Key",
+                password = true
             )
-            OutlinedTextField(
+            NativeTextField(
                 value = state.model,
                 onValueChange = viewModel::updateModel,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("模型名称") },
-                placeholder = { Text("例如 gpt-4o-mini 或 deepseek-chat") },
-                singleLine = true
+                label = "模型名称"
             )
-            OutlinedTextField(
+            NativeTextField(
                 value = state.temperature,
                 onValueChange = viewModel::updateTemperature,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Temperature（0–2）") },
-                singleLine = true
+                label = "Temperature（0–2）",
+                numeric = true
             )
-            OutlinedTextField(
+            NativeTextField(
                 value = state.maxTokens,
                 onValueChange = viewModel::updateMaxTokens,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("最大输出 Token") },
-                singleLine = true
+                label = "最大输出 Token",
+                numeric = true
             )
             Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
                 Text("保存设置")
@@ -110,18 +99,14 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 "备份包含历史榜单、收藏、备注和 AI 会话，不包含 API Key。换手机后重新填写 API Key 即可。",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedTextField(
+            NativeTextField(
                 value = state.backupPassword,
                 onValueChange = viewModel::updateBackupPassword,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("备份密码（可选）") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation()
+                label = "备份密码（可选）",
+                password = true
             )
             Button(
-                onClick = {
-                    exportLauncher.launch("DailyHot-backup-${LocalDate.now()}.zip")
-                },
+                onClick = { exportLauncher.launch("DailyHot-backup-${LocalDate.now()}.zip") },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("导出备份")

@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hongyang.dailyhot.ui.components.NativeTextField
 
 @Composable
 fun NewsAiDialog(viewModel: NewsAiViewModel) {
@@ -40,11 +41,12 @@ fun NewsAiDialog(viewModel: NewsAiViewModel) {
             ) {
                 Text(item.title, style = MaterialTheme.typography.titleLarge)
                 if (state.mode == NewsAiMode.ASK) {
-                    OutlinedTextField(
+                    NativeTextField(
                         value = state.question,
                         onValueChange = viewModel::updateQuestion,
+                        label = "向 AI 提问",
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("向 AI 提问") },
+                        singleLine = false,
                         minLines = 2
                     )
                     Button(
