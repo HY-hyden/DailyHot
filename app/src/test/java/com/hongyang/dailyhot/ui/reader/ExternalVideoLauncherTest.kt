@@ -58,6 +58,20 @@ class ExternalVideoLauncherTest {
     }
 
     @Test
+    fun buildsThePaperArticleTarget() {
+        val target = ExternalVideoLauncher.buildTarget(
+            "https://www.thepaper.cn/newsDetail_forward_34641342",
+            "测试"
+        )!!
+
+        assertEquals("com.wondertek.paper", target.packageName)
+        assertEquals(
+            "thepapercn://native.app?version=2&contType=0&contId=34641342",
+            target.uri
+        )
+    }
+
+    @Test
     fun ignoresUnknownHosts() {
         assertNull(ExternalVideoLauncher.buildTarget("https://example.com/news", "测试"))
     }

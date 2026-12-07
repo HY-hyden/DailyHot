@@ -33,6 +33,6 @@ class ToutiaoSourceAdapter @Inject constructor(
                 heat = entry.long("HotValue"),
                 url = url
             )
-        }.distinctBy { it.title }
+        }.normalizeSourceItems()
     }
 }

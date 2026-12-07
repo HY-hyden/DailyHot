@@ -3,6 +3,14 @@ package com.hongyang.dailyhot.ui.ranking
 import com.hongyang.dailyhot.data.local.entity.HotItemEntity
 import com.hongyang.dailyhot.domain.model.HotSource
 
+fun limitPerSource(
+    items: List<HotItemEntity>,
+    limit: Int = HotSource.MAX_ITEMS_PER_SOURCE
+): List<HotItemEntity> = items
+    .groupBy { it.source }
+    .values
+    .flatMap { sourceItems -> sourceItems.sortedBy { it.rank }.take(limit) }
+
 fun normalizedHeatScores(items: List<HotItemEntity>): Map<Long, Int> {
     val maxima = items.groupBy { it.source }.mapValues { (_, sourceItems) ->
         sourceItems.maxOfOrNull { it.heat } ?: 0L

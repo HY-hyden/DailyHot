@@ -171,6 +171,7 @@ private fun sourceAccent(source: HotSource): Color = when (source) {
     HotSource.DOUYIN -> Color(0xFF171717)
     HotSource.TOUTIAO -> Color(0xFFD94238)
     HotSource.BILIBILI -> Color(0xFF00A1D6)
+    HotSource.THEPAPER -> Color(0xFFE64B3C)
 }
 
 fun formatHeat(value: Long): String = when {

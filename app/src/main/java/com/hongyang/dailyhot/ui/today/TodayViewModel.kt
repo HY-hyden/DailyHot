@@ -9,6 +9,7 @@ import com.hongyang.dailyhot.domain.repository.FavoriteRepository
 import com.hongyang.dailyhot.domain.repository.HotlistRepository
 import com.hongyang.dailyhot.domain.usecase.FetchTodayHotlistUseCase
 import com.hongyang.dailyhot.domain.usecase.SaveSnapshotUseCase
+import com.hongyang.dailyhot.ui.ranking.limitPerSource
 import com.hongyang.dailyhot.ui.ranking.normalizedHeatScores
 import com.hongyang.dailyhot.ui.ranking.sortByNormalizedHeat
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -57,15 +58,16 @@ class TodayViewModel @Inject constructor(
         refreshing,
         error
     ) { items, statuses, source, isRefreshing, message ->
-        val scores = normalizedHeatScores(items)
+        val limitedItems = limitPerSource(items)
+        val scores = normalizedHeatScores(limitedItems)
         val displayItems = if (source == null) {
-            sortByNormalizedHeat(items, scores)
+            sortByNormalizedHeat(limitedItems, scores)
         } else {
-            items.filter { it.source == source.name }.sortedBy { it.rank }
+            limitedItems.filter { it.source == source.name }.sortedBy { it.rank }
         }
         TodayUiState(
             date = date,
-            items = items,
+            items = limitedItems,
             statuses = statuses,
             selectedSource = source,
             isRefreshing = isRefreshing,

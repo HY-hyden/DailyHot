@@ -56,4 +56,13 @@ class SourceAdapterTest {
         assertEquals(2, items.size)
         assertEquals(150000, items.first().heat)
     }
+
+    @Test
+    fun thePaperFixture_limitsItemsAndBuildsArticleUrl() = runTest {
+        val items = ThePaperSourceAdapter(FixtureJsonFetcher("thepaper.json")).fetch()
+        assertEquals(HotSource.MAX_ITEMS_PER_SOURCE, items.size)
+        assertEquals("澎湃新闻1", items.first().title)
+        assertEquals("https://www.thepaper.cn/newsDetail_forward_1001", items.first().url)
+        assertEquals(1990, items.first().heat)
+    }
 }

@@ -7,6 +7,7 @@ import com.hongyang.dailyhot.data.local.entity.SourceStatusEntity
 import com.hongyang.dailyhot.domain.model.HotSource
 import com.hongyang.dailyhot.domain.repository.FavoriteRepository
 import com.hongyang.dailyhot.domain.repository.HotlistRepository
+import com.hongyang.dailyhot.ui.ranking.limitPerSource
 import com.hongyang.dailyhot.ui.ranking.normalizedHeatScores
 import com.hongyang.dailyhot.ui.ranking.sortByNormalizedHeat
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,10 +47,11 @@ class HistoryViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val filteredItems: StateFlow<List<HotItemEntity>> = combine(items, selectedSource) { values, source ->
+        val limitedItems = limitPerSource(values)
         if (source == null) {
-            sortByNormalizedHeat(values, normalizedHeatScores(values))
+            sortByNormalizedHeat(limitedItems, normalizedHeatScores(limitedItems))
         } else {
-            values.filter { it.source == source.name }.sortedBy { it.rank }
+            limitedItems.filter { it.source == source.name }.sortedBy { it.rank }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

@@ -37,6 +37,6 @@ class BaiduSourceAdapter @Inject constructor(
                 heat = entry.long("hotScore"),
                 url = url
             )
-        }.distinctBy { it.title }
+        }.normalizeSourceItems()
     }
 }

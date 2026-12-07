@@ -19,6 +19,7 @@ object ExternalVideoLauncher {
     private const val DOUYIN_PACKAGE = "com.ss.android.ugc.aweme"
     private const val TOUTIAO_PACKAGE = "com.ss.android.article.news"
     private const val BILIBILI_PACKAGE = "tv.danmaku.bili"
+    private const val THEPAPER_PACKAGE = "com.wondertek.paper"
 
     fun open(context: Context, url: String, title: String? = null): Boolean {
         val target = buildTarget(url, title) ?: return false
@@ -62,6 +63,7 @@ object ExternalVideoLauncher {
                 .takeIf(::isHttpUrl)
                 ?.let { ExternalLaunchTarget(TOUTIAO_PACKAGE, it) }
             hostMatches(host, "bilibili.com") -> bilibiliTarget(parsed, url)
+            hostMatches(host, "thepaper.cn") -> thePaperTarget(parsed)
             else -> null
         }
     }
@@ -76,6 +78,20 @@ object ExternalVideoLauncher {
             isHttpUrl(originalUrl) -> ExternalLaunchTarget(BILIBILI_PACKAGE, originalUrl)
             else -> null
         }
+    }
+
+    private fun thePaperTarget(uri: URI): ExternalLaunchTarget? {
+        val path = uri.path.orEmpty()
+        val contId = Regex("newsDetail_forward_(\\d+)")
+            .find(path)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?: path.split('/').lastOrNull { it.isNotBlank() && it.all(Char::isDigit) }
+            ?: return null
+        return ExternalLaunchTarget(
+            packageName = THEPAPER_PACKAGE,
+            uri = "thepapercn://native.app?version=2&contType=0&contId=$contId"
+        )
     }
 
     private fun hostMatches(host: String?, domain: String): Boolean =

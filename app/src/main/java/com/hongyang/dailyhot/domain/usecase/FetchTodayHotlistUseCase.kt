@@ -4,6 +4,7 @@ import com.hongyang.dailyhot.data.remote.BaiduSourceAdapter
 import com.hongyang.dailyhot.data.remote.BilibiliSourceAdapter
 import com.hongyang.dailyhot.data.remote.DouyinSourceAdapter
 import com.hongyang.dailyhot.data.remote.HotSourceAdapter
+import com.hongyang.dailyhot.data.remote.ThePaperSourceAdapter
 import com.hongyang.dailyhot.data.remote.ToutiaoSourceAdapter
 import com.hongyang.dailyhot.data.remote.WeiboSourceAdapter
 import com.hongyang.dailyhot.domain.model.FetchResult
@@ -19,9 +20,10 @@ class FetchTodayHotlistUseCase @Inject constructor(
     baidu: BaiduSourceAdapter,
     douyin: DouyinSourceAdapter,
     toutiao: ToutiaoSourceAdapter,
-    bilibili: BilibiliSourceAdapter
+    bilibili: BilibiliSourceAdapter,
+    thePaper: ThePaperSourceAdapter
 ) {
-    private val adapters: List<HotSourceAdapter> = listOf(weibo, baidu, douyin, toutiao, bilibili)
+    private val adapters: List<HotSourceAdapter> = listOf(weibo, baidu, douyin, toutiao, bilibili, thePaper)
 
     suspend operator fun invoke(): FetchResult = supervisorScope {
         val results = adapters.map { adapter ->
